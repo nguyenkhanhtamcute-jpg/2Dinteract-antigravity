@@ -19,7 +19,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
   DialogContent,
@@ -46,12 +45,6 @@ interface SessionRow {
   created_at: string;
   /** Null on sessions saved before conversation modes existed. */
   conversation_mode: string | null;
-}
-
-function scoreColor(score: number) {
-  if (score >= 80) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 60) return "text-amber-600 dark:text-amber-400";
-  return "text-rose-600 dark:text-rose-400";
 }
 
 function scoreBadgeClass(score: number) {
