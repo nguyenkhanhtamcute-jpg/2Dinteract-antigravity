@@ -1,3 +1,4 @@
+import { containsPhrase } from "./scoring";
 import type { Prompt } from "./topics";
 
 export type ConversationMode = "turn" | "step" | "part2";
@@ -54,9 +55,7 @@ export function part2Cues(prompt: Prompt): string[] {
 /** A light follow-up that stays on the student's own reply. */
 export function followUpFor(prompt: Prompt, transcript: string): string {
   const words = transcript.trim().split(/\s+/).filter(Boolean);
-  const used = prompt.keyPhrases.find((phrase) =>
-    transcript.toLowerCase().includes(phrase.toLowerCase())
-  );
+  const used = prompt.keyPhrases.find((phrase) => containsPhrase(transcript, phrase));
   if (words.length < 6) {
     return "Could you add one short reason?";
   }

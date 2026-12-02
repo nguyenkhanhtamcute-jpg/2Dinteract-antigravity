@@ -124,6 +124,13 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Whole words only, ignoring case, so "solve" is not found inside "resolved". */
+export function containsPhrase(text: string, phrase: string): boolean {
+  const trimmed = phrase.trim();
+  if (!trimmed) return false;
+  return new RegExp(`\\b${escapeRegExp(trimmed)}\\b`, "i").test(text);
+}
+
 function matchRulePattern(
   transcript: string,
   pattern: string | RegExp
@@ -239,8 +246,9 @@ function resolveFallbackSemantic(input: {
   };
 }
 
+// "like," sits outside the trailing \b: a word boundary never follows ", ".
 const FILLER_PATTERN =
-  /\b(um+|uh+|er+|ah+|hmm+|like,|you know|kind of|sort of|i mean|basically)\b/gi;
+  /\b(?:um+|uh+|er+|ah+|hmm+|you know|kind of|sort of|i mean|basically)\b|\blike,/gi;
 
 const LINK_PATTERN =
   /\b(because|for example|for instance|however|also|first|then|finally|in addition|as a result|on the other hand|in my opinion|such as|whereas|in contrast)\b/gi;
@@ -380,11 +388,10 @@ export function computeScore(
   const wpm = Math.round((wordCount / duration) * 60);
   const sentenceCount = countSentences(transcript);
 
-  const lower = ` ${transcript.toLowerCase()} `;
   const phrasesUsed: string[] = [];
   const phrasesMissed: string[] = [];
   for (const phrase of prompt.keyPhrases) {
-    if (lower.includes(phrase.toLowerCase())) {
+    if (containsPhrase(transcript, phrase)) {
       phrasesUsed.push(phrase);
     } else {
       phrasesMissed.push(phrase);
