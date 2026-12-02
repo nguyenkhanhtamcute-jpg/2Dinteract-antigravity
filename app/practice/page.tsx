@@ -4,17 +4,20 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Clapperboard,
   Info,
   Mic,
   Play,
   RotateCcw,
-  Sparkles,
+  SkipForward,
   Square,
   Volume2,
 } from "lucide-react";
 import { Image as ImageIcon, Type as TypeIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -22,8 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   CONVERSATION_MODES,
   followUpFor,
@@ -72,7 +73,7 @@ function getRecognitionCtor(): RecognitionCtor {
 
 export default function PracticePage() {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
       <PracticeInner />
     </Suspense>
   );
@@ -420,446 +421,396 @@ function PracticeInner() {
     CONVERSATION_MODES.find((item) => item.id === mode) ?? CONVERSATION_MODES[0];
   const activeQuestion = mode === "turn" ? asked || prompt.question : prompt.question;
 
+  const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(
+    Math.floor(elapsed % 60)
+  ).padStart(2, "0")}`;
+  const promptMeta =
+    mode === "part2"
+      ? "Topic card"
+      : mode === "turn" && activeQuestion !== prompt.question
+        ? "Follow-up question"
+        : `Question ${promptIndex + 1} of ${topic.prompts.length}`;
+  const locked = phase === "recording";
+
+  const recorderTitle =
+    phase === "recording"
+      ? "Listening"
+      : phase === "review"
+        ? mode === "turn" && queuedFollowUp
+          ? "Follow-up ready"
+          : "Recording finished"
+        : mode === "step"
+          ? "Record one sentence"
+          : mode === "part2"
+            ? "Record your talk"
+            : "Record your answer";
+  const recorderHint =
+    phase === "recording"
+      ? "Tap the button again when you finish."
+      : phase === "review" && mode === "turn" && queuedFollowUp
+        ? "Tap the microphone to answer the follow-up, or try this turn again."
+        : mode === "step"
+          ? "Say one sentence, then stop."
+          : mode === "part2"
+            ? "Speak for one to two minutes, then stop for a summary."
+            : "Tap the microphone and answer in your own words.";
+
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-7.5rem)] lg:overflow-hidden">
-      {/* Compact top bar: title + unit selector + compact character dialogue */}
-      <div className="shrink-0 border-b border-border/60 pb-3 pt-0">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Practice speaking
+    <div className="space-y-5">
+      {/* Toolbar: unit, mode, view */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Practice
           </h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Feedback display mode"
-              className="flex rounded-full border border-border/60 bg-muted/60 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setShowSimulation(true)}
-                aria-pressed={showSimulation}
-                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
-                  showSimulation
-                    ? "bg-teal-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <ImageIcon className="h-3.5 w-3.5" />
-                Text and Illustrate
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSimulation(false)}
-                aria-pressed={!showSimulation}
-                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
-                  !showSimulation
-                    ? "bg-teal-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <TypeIcon className="h-3.5 w-3.5" />
-                Text Only
-              </button>
-            </div>
-            <Select
-              value={topicId}
-              onValueChange={switchTopic}
-              disabled={phase === "recording"}
-            >
-              <SelectTrigger className="h-8 w-52 text-xs sm:text-sm">
-                <SelectValue placeholder="Select a unit" />
-              </SelectTrigger>
-              <SelectContent>
-                {topics.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    Unit {t.unit}: {t.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-full text-xs"
-              onClick={nextPrompt}
-              disabled={phase === "recording"}
-            >
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              {mode === "step" ? "Next sentence" : "Next question"}
-            </Button>
-          </div>
+          <p className="mt-1 text-sm text-muted-foreground">{modeInfo.description}</p>
         </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div
-            role="radiogroup"
-            aria-label="Conversation mode"
-            className="flex flex-wrap gap-1.5"
-          >
-            {CONVERSATION_MODES.map((item) => {
-              const selected = mode === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setMode(item.id)}
-                  disabled={phase === "recording"}
-                  className={`flex h-8 max-w-full items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                    selected
-                      ? "border-teal-600 bg-teal-600 text-white shadow-sm"
-                      : "border-border/60 bg-muted/60 text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <span
-                    className={`hidden font-normal sm:inline ${
-                      selected ? "text-white/80" : ""
-                    }`}
-                  >
-                    {item.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {showSimulation ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={runErrorDemo}
-              disabled={phase === "recording"}
-              className="h-8 rounded-full border-teal-600/30 px-3 text-xs font-medium text-teal-700 hover:bg-teal-600/10 dark:border-teal-400/30 dark:text-teal-300"
-            >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-              Test 2D Error Demo
-            </Button>
-          ) : null}
-        </div>
-
-        <p className="mt-1.5 text-xs leading-snug text-muted-foreground">
-          {modeInfo.description}
-        </p>
-
-        {/* Compact AI character chat/dialogue bubble with internal scroll */}
-        <div className="mt-2 max-h-32 overflow-y-auto rounded-xl border border-border/50 bg-muted/60 p-3 text-sm">
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="text-sm font-medium leading-snug text-foreground">
-                <span className="mr-2 rounded-full bg-teal-600/10 px-2 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-400/10 dark:text-teal-300">
-                  {mode === "part2"
-                    ? "Topic card"
-                    : mode === "turn" && activeQuestion !== prompt.question
-                      ? "Follow-up"
-                      : `Q${promptIndex + 1}/${topic.prompts.length}`}
-                </span>
-                {activeQuestion}
-              </p>
-              {mode === "step" ? (
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Answer in one sentence, then stop. The next question stays
-                  here until this turn is finished.
-                </p>
-              ) : null}
-              {mode === "part2" ? (
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
-                    Cue points
-                  </p>
-                  <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs leading-snug text-foreground">
-                    {cues.map((cue) => (
-                      <li key={cue}>{cue}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {mode === "turn" && phase === "review" && queuedFollowUp ? (
-                <p className="rounded-lg bg-background/80 px-2.5 py-1.5 text-xs leading-relaxed text-foreground">
-                  <span className="mr-1.5 rounded-full bg-teal-600/10 px-2 py-0.5 font-semibold text-teal-700 dark:text-teal-300">
-                    Follow-up
-                  </span>
-                  {queuedFollowUp}
-                </p>
-              ) : null}
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Listen to the prompt"
-              onClick={replayPrompt}
-              className="h-7 w-7 shrink-0 rounded-full"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
-          {prompt.keyPhrases.map((phrase) => (
-            <Badge
-              key={phrase}
-              variant="outline"
-              className="shrink-0 whitespace-nowrap rounded-full border-teal-600/30 text-[11px] text-teal-700 dark:border-teal-400/30 dark:text-teal-300"
-            >
-              {phrase}
-            </Badge>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={topicId} onValueChange={switchTopic} disabled={locked}>
+            <SelectTrigger className="w-full sm:w-72" aria-label="Unit">
+              <SelectValue placeholder="Select a unit" />
+            </SelectTrigger>
+            <SelectContent>
+              {topics.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  Unit {t.unit}: {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={nextPrompt} disabled={locked}>
+            <SkipForward />
+            {mode === "step" ? "Next sentence" : "Next question"}
+          </Button>
         </div>
       </div>
 
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="radiogroup"
+          aria-label="Conversation mode"
+          className="grid w-full grid-cols-3 rounded-full border bg-card p-1 sm:inline-flex sm:w-auto"
+        >
+          {CONVERSATION_MODES.map((item) => {
+            const selected = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setMode(item.id)}
+                disabled={locked}
+                title={item.hint}
+                className={`min-h-9 cursor-pointer rounded-full px-2 py-1 text-[13px] font-medium leading-tight sm:whitespace-nowrap sm:px-4 sm:text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none ${
+                  selected
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Feedback display"
+            className="inline-flex rounded-full border bg-card p-1"
+          >
+            {[
+              { on: true, label: "Illustrated", Icon: ImageIcon },
+              { on: false, label: "Text only", Icon: TypeIcon },
+            ].map(({ on, label, Icon }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setShowSimulation(on)}
+                aria-pressed={showSimulation === on}
+                className={`flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${
+                  showSimulation === on
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
+          {showSimulation ? (
+            <Button variant="ghost" onClick={runErrorDemo} disabled={locked}>
+              <Clapperboard />
+              Try a demo
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* The question */}
+      <section className="rounded-lg border bg-card p-5 sm:p-6" aria-live="polite">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-primary">{promptMeta}</p>
+            <h2 className="mt-1.5 text-pretty text-xl font-semibold leading-snug text-foreground sm:text-2xl">
+              {activeQuestion}
+            </h2>
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Listen to the question"
+            onClick={replayPrompt}
+            className="shrink-0"
+          >
+            <Volume2 />
+          </Button>
+        </div>
+
+        {mode === "part2" ? (
+          <ul className="mt-4 grid gap-2 text-sm text-foreground sm:grid-cols-2">
+            {cues.map((cue) => (
+              <li key={cue} className="rounded-md bg-muted px-3 py-2 leading-snug">
+                {cue}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {mode === "turn" && phase === "review" && queuedFollowUp ? (
+          <p className="mt-4 rounded-md bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
+            <span className="font-semibold">Next: </span>
+            {queuedFollowUp}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm text-muted-foreground">Phrases to try</span>
+          {prompt.keyPhrases.map((phrase) => {
+            const used = result?.phrasesUsed.includes(phrase);
+            return (
+              <span
+                key={phrase}
+                className={`inline-flex h-8 items-center gap-1 rounded-full border px-3 text-sm ${
+                  used
+                    ? "border-success/40 bg-success/10 font-medium text-success"
+                    : "border-border bg-background text-foreground"
+                }`}
+              >
+                {used ? <CircleCheck className="h-3.5 w-3.5" aria-label="used" /> : null}
+                {phrase}
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
       {!supported && (
-        <div className="mt-3 flex shrink-0 items-start gap-2 rounded-xl border border-amber-600/30 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" />
-          Live speech recognition is not available in this browser. It works
-          best in Chrome or Edge.
+        <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+          Live speech recognition is not available in this browser. Use Chrome or
+          Edge to record.
         </div>
       )}
 
-      {/* Single-screen workspace on desktop (2D stage prioritized); vertical flow on mobile */}
+      {/* Workspace */}
       <div
-        className={`grid grid-cols-1 gap-4 py-3 sm:py-4 lg:min-h-0 lg:flex-1 ${
-          showSimulation
-            ? "lg:grid-cols-[minmax(0,4fr)_minmax(0,5.5fr)] lg:grid-rows-[auto_minmax(0,1fr)]"
-            : ""
+        className={`grid grid-cols-1 gap-5 ${
+          showSimulation ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" : ""
         }`}
       >
-        {/* Record controls: pinned near the thumb on mobile, top-left on desktop */}
-        <Card className="sticky bottom-2 z-10 order-3 shrink-0 border-border/60 shadow-lg lg:static lg:z-auto lg:col-start-1 lg:row-start-1 lg:shadow-sm">
-          <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3.5">
+        <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
+          {/* Recorder: pinned near the thumb on mobile */}
+          <div className="sticky bottom-3 z-10 order-last rounded-lg border bg-card/95 p-4 shadow-[0_12px_32px_-16px_hsl(222_30%_15%/0.35)] backdrop-blur lg:static lg:order-none lg:shadow-none">
+            <div className="flex items-center gap-4">
               <button
                 type="button"
-                aria-label={
-                  phase === "recording" ? "Stop recording" : "Start recording"
-                }
+                aria-label={locked ? "Stop recording" : "Start recording"}
                 onClick={handleMic}
                 disabled={!supported}
-                className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40 disabled:cursor-not-allowed disabled:opacity-50 ${
-                  phase === "recording"
-                    ? "bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700"
-                    : "bg-gradient-to-br from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700"
+                className={`relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  locked
+                    ? "bg-destructive text-destructive-foreground"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90"
                 }`}
               >
-                {phase === "recording" && (
-                  <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/30" />
+                {locked && (
+                  <span className="absolute inset-0 rounded-full bg-destructive/30 motion-safe:animate-ping" />
                 )}
-                {phase === "recording" ? (
-                  <Square className="h-5 w-5" />
-                ) : (
-                  <Mic className="h-6 w-6" />
-                )}
+                {locked ? <Square className="h-5 w-5 fill-current" /> : <Mic className="h-7 w-7" />}
               </button>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">
-                  {phase === "recording"
-                    ? "Recording…"
-                    : phase === "review"
-                      ? mode === "turn" && queuedFollowUp
-                        ? "Follow-up ready"
-                        : "Recording finished"
-                      : mode === "step"
-                        ? "Record one sentence"
-                        : mode === "part2"
-                          ? "Record your talk"
-                          : "Record your answer"}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-semibold text-foreground">{recorderTitle}</p>
+                  {locked || phase === "review" ? (
+                    <span className="text-sm font-medium tabular-nums text-muted-foreground">
+                      {elapsedLabel}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
+                  {recorderHint}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {phase === "recording"
-                    ? `${Math.floor(elapsed / 60)}:${String(
-                        Math.floor(elapsed % 60)
-                      ).padStart(2, "0")} — tap the red button to stop`
-                    : phase === "review" && mode === "turn" && queuedFollowUp
-                      ? "Tap the microphone for the follow-up, or Try again to redo this turn."
-                      : mode === "step"
-                        ? "Say one sentence, then stop. Next sentence waits until you finish."
-                        : mode === "part2"
-                          ? "Speak for about one to two minutes, then stop for a summary."
-                          : "Tap the microphone and answer in your own words."}
-                </p>
-                <Progress
-                  value={
-                    phase === "recording" ? recordingProgress : result ? 100 : 0
-                  }
-                  className="mt-2 h-1.5 w-36 [&>div]:bg-teal-600"
-                />
+                {locked ? (
+                  <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-destructive transition-[width] duration-300"
+                      style={{ width: `${recordingProgress}%` }}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
-            <div className="flex gap-2 sm:flex-col">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-full text-xs"
-                onClick={replayRecording}
-                disabled={phase !== "review" || !transcript || playing}
-              >
-                <Play className="mr-1.5 h-3.5 w-3.5" />
-                Play back
-              </Button>
-              {phase === "review" ? (
+            {phase === "review" ? (
+              <div className="mt-4 flex gap-2 border-t pt-4">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-full text-xs"
-                  onClick={tryAgain}
+                  onClick={replayRecording}
+                  disabled={!transcript || playing}
                 >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                  <Play />
+                  Play back
+                </Button>
+                <Button variant="outline" size="sm" onClick={tryAgain}>
+                  <RotateCcw />
                   Try again
                 </Button>
-              ) : null}
-            </div>
-          </CardContent>
-        </Card>
+              </div>
+            ) : null}
+          </div>
 
-        <div className="order-2 flex min-h-0 flex-col gap-3 lg:col-start-1 lg:row-start-2">
-          <Card className="flex h-44 flex-col border-border/60 sm:h-52 lg:h-auto lg:min-h-[110px] lg:flex-1">
-            <CardHeader className="pb-1.5 pt-3">
-              <CardTitle className="text-sm">Transcript</CardTitle>
-            </CardHeader>
-            <CardContent className="flex min-h-0 flex-1 flex-col pb-3">
-              {mode === "turn" && exchange.length > 0 ? (
-                <div className="mb-2 max-h-20 space-y-1 overflow-y-auto text-xs leading-relaxed text-muted-foreground">
-                  {exchange.slice(-2).map((turn, index) => (
-                    <div key={`${turn.question}-${index}`}>
-                      <p className="line-clamp-1">
-                        <span className="font-medium text-teal-700 dark:text-teal-300">
-                          Q:{" "}
-                        </span>
-                        {turn.question}
-                      </p>
-                      <p className="line-clamp-2">
-                        <span className="font-medium text-foreground">You: </span>
-                        {turn.answer}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-              {transcript ? (
-                <p className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm leading-relaxed text-foreground">
-                  {transcript}
-                </p>
-              ) : (
-                <p className="min-h-0 flex-1 rounded-xl bg-muted/50 p-3 text-sm text-muted-foreground">
-                  Your spoken words will appear here in real time while you
-                  record.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {phase === "review" && result && (
-            <Card className="shrink-0 border-border/60 lg:max-h-56 lg:overflow-y-auto">
-              <CardContent className="space-y-2.5 p-3.5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 text-base font-extrabold ${
-                        result.score >= 80
-                          ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
-                          : result.score >= 60
-                            ? "border-amber-500 text-amber-600 dark:text-amber-400"
-                            : "border-rose-500 text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {result.score}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        {result.wordCount} words · {result.wpm} wpm ·{" "}
-                        {result.fillerCount} filler
-                        {result.fillerCount === 1 ? "" : "s"}
-                      </p>
-                      {isDemo ? (
-                        <p className="text-xs text-teal-700 dark:text-teal-300">
-                          Demo preview — not saved to history
-                        </p>
-                      ) : saving ? (
-                        <p className="text-xs text-muted-foreground">
-                          Saving to history…
-                        </p>
-                      ) : saveResult === "signed-out" ? (
-                        <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <p className="text-xs text-muted-foreground">
-                            Not saved — sign in to keep your history.
-                          </p>
-                          <SignInButton size="sm" className="h-7 rounded-full text-xs" />
-                        </div>
-                      ) : saveResult === "error" ? (
-                        <p className="text-xs text-amber-600 dark:text-amber-400">
-                          Not saved — check your connection.
-                        </p>
-                      ) : (
-                        <p className="text-xs text-muted-foreground">
-                          Saved to your history
-                        </p>
-                      )}
-                    </div>
+          {/* Transcript */}
+          <section className="rounded-lg border bg-card p-5" aria-labelledby="transcript-heading">
+            <h2 id="transcript-heading" className="text-sm font-semibold text-foreground">
+              What you said
+            </h2>
+            {mode === "turn" && exchange.length > 0 ? (
+              <div className="mt-3 space-y-2 text-sm leading-relaxed">
+                {exchange.slice(-2).map((turn, index) => (
+                  <div key={`${turn.question}-${index}`} className="text-muted-foreground">
+                    <p className="line-clamp-1">{turn.question}</p>
+                    <p className="line-clamp-2 text-foreground">{turn.answer}</p>
                   </div>
-                  <Button
-                    size="sm"
-                    className="h-8 rounded-full bg-teal-600 text-xs hover:bg-teal-700"
-                    onClick={nextTopic}
-                  >
-                    Next topic
-                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                  </Button>
+                ))}
+              </div>
+            ) : null}
+            <p
+              className={`mt-3 min-h-24 whitespace-pre-wrap rounded-md bg-muted p-4 leading-relaxed ${
+                transcript ? "text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {transcript || "Your words appear here as you speak."}
+            </p>
+          </section>
+
+          {/* Result */}
+          {phase === "review" && result && (
+            <section className="rounded-lg border bg-card p-5" aria-labelledby="score-heading">
+              <div className="flex flex-wrap items-center gap-4">
+                <div
+                  className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[5px] text-xl font-bold tabular-nums ${
+                    result.score >= 80
+                      ? "border-success text-success"
+                      : result.score >= 60
+                        ? "border-warning text-warning"
+                        : "border-destructive text-destructive"
+                  }`}
+                >
+                  {result.score}
                 </div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  {(result.conversationMode ?? mode) === "part2"
-                    ? "Development, coherence, and collocations"
-                    : "Naturalness, context, and collocations"}
-                </p>
-                <ul className="space-y-1.5">
-                  {result.feedback.map((item, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2 text-xs leading-relaxed"
-                    >
-                      <span
-                        className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${
-                          item.tone === "good"
-                            ? "bg-emerald-500"
-                            : item.tone === "ok"
-                              ? "bg-amber-500"
-                              : "bg-rose-500"
-                        }`}
-                      />
+                <div className="min-w-0 flex-1">
+                  <h2 id="score-heading" className="font-semibold text-foreground">
+                    {result.score >= 80
+                      ? "Strong answer"
+                      : result.score >= 60
+                        ? "Good, with a few fixes"
+                        : "Keep practising this one"}
+                  </h2>
+                  <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <div className="flex gap-1">
+                      <dt className="sr-only">Words</dt>
+                      <dd className="tabular-nums">{result.wordCount} words</dd>
+                    </div>
+                    <div className="flex gap-1">
+                      <dt className="sr-only">Pace</dt>
+                      <dd className="tabular-nums">{result.wpm} wpm</dd>
+                    </div>
+                    <div className="flex gap-1">
+                      <dt className="sr-only">Fillers</dt>
+                      <dd className="tabular-nums">
+                        {result.fillerCount} filler{result.fillerCount === 1 ? "" : "s"}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+                <Button onClick={nextTopic} className="w-full sm:w-auto">
+                  Next topic
+                  <ArrowRight />
+                </Button>
+              </div>
+
+              <div className="mt-3 text-sm">
+                {isDemo ? (
+                  <p className="text-muted-foreground">Demo answer. Not saved to history.</p>
+                ) : saving ? (
+                  <p className="text-muted-foreground">Saving to history…</p>
+                ) : saveResult === "signed-out" ? (
+                  <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2">
+                    <p className="text-muted-foreground">Not saved. Sign in to keep your history.</p>
+                    <SignInButton size="sm" />
+                  </div>
+                ) : saveResult === "error" ? (
+                  <p className="text-warning">Not saved. Check your connection.</p>
+                ) : (
+                  <p className="text-muted-foreground">Saved to your history.</p>
+                )}
+              </div>
+
+              <ul className="mt-4 space-y-2.5 border-t pt-4">
+                {result.feedback.map((item, i) => {
+                  const Icon =
+                    item.tone === "good" ? CircleCheck : item.tone === "ok" ? CircleAlert : CircleX;
+                  const tone =
+                    item.tone === "good"
+                      ? "text-success"
+                      : item.tone === "ok"
+                        ? "text-warning"
+                        : "text-destructive";
+                  return (
+                    <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed">
+                      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} aria-hidden />
                       <span className="text-foreground">{item.text}</span>
                     </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+                  );
+                })}
+              </ul>
+            </section>
           )}
         </div>
 
-        {/* Simulation stage: first on mobile, primary right column on desktop */}
+        {/* 2D stage */}
         {showSimulation ? (
-          <Card className="order-1 flex min-h-[280px] flex-col border-border/60 bg-gradient-to-br from-teal-50/70 via-emerald-50/40 to-background shadow-sm dark:from-teal-950/25 dark:via-emerald-950/15 dark:to-background sm:min-h-[320px] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0">
-            <CardHeader className="shrink-0 pb-2 pt-4">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base font-semibold">
-                  Mô phỏng ngữ nghĩa 2D
-                </CardTitle>
-                <Badge
-                  variant="outline"
-                  className="rounded-full border-teal-600/30 text-[11px] font-medium text-teal-700 dark:border-teal-400/30 dark:text-teal-300"
-                >
-                  {phase === "review" && result?.sceneId
-                    ? "Semantic Scene Active"
-                    : phase === "recording"
-                      ? "Listening"
-                      : "Live 2D Stage"}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-5 pt-2 sm:px-6">
-              <StickFigureScene phase={phase} result={result} />
-            </CardContent>
-          </Card>
+          <section
+            className="order-1 rounded-lg border bg-card p-4 sm:p-5 lg:sticky lg:top-24 lg:order-2 lg:self-start"
+            aria-labelledby="stage-heading"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 id="stage-heading" className="font-semibold text-foreground">
+                Mô phỏng ngữ nghĩa 2D
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {phase === "review" && result?.sceneId
+                  ? "Acting out your answer"
+                  : locked
+                    ? "Listening"
+                    : "Waiting for you"}
+              </span>
+            </div>
+            <StickFigureScene phase={phase} result={result} />
+          </section>
         ) : null}
       </div>
     </div>

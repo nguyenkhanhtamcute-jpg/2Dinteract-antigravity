@@ -558,7 +558,7 @@ function scoreTurn(input: {
       text:
         mode === "step"
           ? "Natural one-sentence turn."
-          : "Natural turn — length and pace fit a conversation.",
+          : "Natural turn. Length and pace fit a conversation.",
     });
   } else if (naturalness >= 55) {
     feedback.push({

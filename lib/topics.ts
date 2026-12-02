@@ -31,7 +31,7 @@ export const topics: Topic[] = [
     id: "unit-1",
     unit: 1,
     name: "A Long and Healthy Life",
-    description: "Unit 1 — Healthy habits, diets and lifestyles.",
+    description: "Healthy habits, diets and lifestyles.",
     icon: HeartPulse,
     prompts: [
       {
@@ -55,7 +55,7 @@ export const topics: Topic[] = [
     id: "unit-2",
     unit: 2,
     name: "The Generation Gap",
-    description: "Unit 2 — Family life and differences between generations.",
+    description: "Family life and differences between generations.",
     icon: Users,
     prompts: [
       {
@@ -79,7 +79,7 @@ export const topics: Topic[] = [
     id: "unit-3",
     unit: 3,
     name: "Cities of the Future",
-    description: "Unit 3 — Smart cities, transport and sustainable living.",
+    description: "Smart cities, transport and sustainable living.",
     icon: Building2,
     prompts: [
       {
@@ -103,7 +103,7 @@ export const topics: Topic[] = [
     id: "unit-4",
     unit: 4,
     name: "ASEAN and Viet Nam",
-    description: "Unit 4 — ASEAN countries, culture and cooperation.",
+    description: "ASEAN countries, culture and cooperation.",
     icon: Globe,
     prompts: [
       {
@@ -127,7 +127,7 @@ export const topics: Topic[] = [
     id: "unit-5",
     unit: 5,
     name: "Global Warming",
-    description: "Unit 5 — Climate change, causes and solutions.",
+    description: "Climate change, causes and solutions.",
     icon: Sun,
     prompts: [
       {
@@ -151,7 +151,7 @@ export const topics: Topic[] = [
     id: "unit-6",
     unit: 6,
     name: "Preserving Our Heritage",
-    description: "Unit 6 — Historic sites, traditions and preservation.",
+    description: "Historic sites, traditions and preservation.",
     icon: Landmark,
     prompts: [
       {
@@ -175,7 +175,7 @@ export const topics: Topic[] = [
     id: "unit-7",
     unit: 7,
     name: "Education Options for School-leavers",
-    description: "Unit 7 — Universities, vocational training and career paths.",
+    description: "Universities, vocational training and career paths.",
     icon: GraduationCap,
     prompts: [
       {
@@ -199,7 +199,7 @@ export const topics: Topic[] = [
     id: "unit-8",
     unit: 8,
     name: "Becoming Independent",
-    description: "Unit 8 — Life skills, self-reliance and independence.",
+    description: "Life skills, self-reliance and independence.",
     icon: Footprints,
     prompts: [
       {
@@ -223,7 +223,7 @@ export const topics: Topic[] = [
     id: "unit-9",
     unit: 9,
     name: "Social Issues",
-    description: "Unit 9 — Peer pressure, bullying and modern social problems.",
+    description: "Peer pressure, bullying and modern social problems.",
     icon: Megaphone,
     prompts: [
       {
@@ -247,7 +247,7 @@ export const topics: Topic[] = [
     id: "unit-10",
     unit: 10,
     name: "The Ecosystem",
-    description: "Unit 10 — Ecosystems, food chains and conservation.",
+    description: "Ecosystems, food chains and conservation.",
     icon: Leaf,
     prompts: [
       {

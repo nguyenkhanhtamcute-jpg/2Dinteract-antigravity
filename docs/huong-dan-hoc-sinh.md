@@ -30,7 +30,7 @@
 
 ## 3. Luyện nói
 
-1. Bấm **Start Practicing** ở trang chủ, hoặc mục **Practice** trên thanh menu.
+1. Bấm **Start practising** ở trang chủ, hoặc mục **Practice** trên thanh menu.
 2. **Chọn Unit** ở ô chọn phía trên (ví dụ *Unit 1: A Long and Healthy Life*).
 3. **Chọn chế độ luyện:**
 
@@ -38,24 +38,24 @@
    |---|---|
    | **Luân phiên** (Turn-based) | Trả lời câu hỏi. App hỏi thêm một câu ngắn dựa trên chính câu trả lời của em, em trả lời tiếp. |
    | **Phát từng câu** (One-by-one) | Mỗi lần chỉ nói **một câu** rồi dừng. Nói nhiều câu một lúc sẽ bị trừ điểm. |
-   | **Speaking Part 2** (Topic card) | Đọc thẻ đề và các gợi ý (*Cue points*), rồi nói liên tục khoảng **1–2 phút**. |
+   | **Speaking Part 2** (Topic card) | Đọc thẻ đề và 4 gợi ý bên dưới câu hỏi, rồi nói liên tục khoảng **1–2 phút**. |
 
-4. Muốn nghe câu hỏi, bấm nút **loa** (*Listen to the prompt*).
+4. Muốn nghe câu hỏi, bấm nút **loa** bên phải câu hỏi.
 5. **Bấm nút micro** để bắt đầu nói. Lần đầu, trình duyệt sẽ hỏi quyền dùng micro: chọn **Cho phép / Allow**.
 6. Lời em nói hiện thành chữ ngay trên màn hình. **Nói xong thì bấm micro lần nữa để dừng.**
    Thanh tiến độ gợi ý độ dài nên nói: khoảng **45 giây** (Luân phiên), **25 giây** (Phát từng câu), **2 phút** (Part 2). Hết thanh, app không tự dừng: em vẫn phải tự bấm micro để kết thúc.
 7. Xem điểm và nhận xét. Bên dưới điểm có một trong các dòng sau:
-   - **Saved to your history**: đã lưu.
-   - **Not saved — sign in to keep your history**: em chưa đăng nhập, bấm nút Google bên cạnh để đăng nhập.
-   - **Not saved — check your connection**: mạng có vấn đề, thử lại sau.
+   - **Saved to your history.** Đã lưu.
+   - **Not saved. Sign in to keep your history.**: em chưa đăng nhập, bấm nút Google bên cạnh để đăng nhập.
+   - **Not saved. Check your connection.**: mạng có vấn đề, thử lại sau.
 8. Các nút sau khi nói xong:
    - **Play back**: máy đọc lại câu em vừa nói bằng giọng bản xứ, để em so cách phát âm.
    - **Try again**: nói lại câu này.
    - **Next topic**: sang câu hỏi tiếp theo.
 
 ### Kiểu hiển thị nhận xét
-- **Text and Illustrate**: có thêm nhân vật hoạt hình 2D diễn lại lỗi của em (xem mục 5).
-- **Text Only**: chỉ hiện chữ, hợp khi em muốn tập trung.
+- **Illustrated**: có thêm nhân vật hoạt hình 2D diễn lại lỗi của em (xem mục 5).
+- **Text only**: chỉ hiện chữ, hợp khi em muốn tập trung.
 
 ---
 
@@ -95,13 +95,13 @@ Khi em dịch từng chữ từ tiếng Việt sang, câu tiếng Anh thường 
 
 > Mỗi lỗi kiểu này bị **trừ điểm**, và điểm tối đa của lượt đó chỉ còn **74**. Em nhớ các cặp trên nhé!
 
-Muốn xem thử nhân vật diễn thế nào, bấm **Test 2D Error Demo**. Bài demo này không được lưu vào lịch sử.
+Muốn xem thử nhân vật diễn thế nào, bấm **Try a demo**. Bài demo này không được lưu vào lịch sử.
 
 ---
 
 ## 6. Xem tiến bộ
 
-Vào mục **History** (hoặc **View Progress** ở trang chủ) để xem:
+Vào mục **History** (hoặc **See your progress** ở trang chủ) để xem:
 - **Sessions**: số lần đã luyện
 - **Average score**: điểm trung bình
 - **Day streak**: số ngày luyện liên tiếp (cố gắng ngày nào cũng luyện nhé 🔥)

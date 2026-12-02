@@ -52,7 +52,7 @@ function scaleAround(x: number, extra?: string) {
   return extra ? `${extra} ${t}` : t;
 }
 
-/* Soft accent palettes per scene — kept minimal: one accent per scene. */
+/* Soft accent palettes per scene, kept minimal: one accent per scene. */
 const accent = {
   sky: "stroke-sky-500 dark:stroke-sky-400",
   amber: "stroke-amber-500 dark:stroke-amber-400",
@@ -921,7 +921,7 @@ function selectScene(
   if (phase === "recording") {
     return {
       key: "listening",
-      caption: "The figures are all ears — speak clearly and naturally.",
+      caption: "The figures are listening. Speak clearly and naturally.",
     };
   }
   if (phase !== "review" || !result) {
@@ -952,13 +952,13 @@ function selectScene(
   if (result.score >= 80) {
     return {
       key: "celebrate",
-      caption: "Your meaning came across perfectly — the figures are celebrating!",
+      caption: "Your meaning came across clearly. The figures are celebrating.",
     };
   }
 
   return {
     key: "neutral",
-    caption: "Good effort — tighten the phrasing for a higher score.",
+    caption: "Good effort. Tighten the phrasing for a higher score.",
   };
 }
 
@@ -1020,47 +1020,49 @@ export function StickFigureScene({
   return (
     <div className="flex w-full flex-col gap-3">
       {matches.length > 1 ? (
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Mistakes found in your answer"
+          className="flex flex-wrap items-center justify-center gap-1.5"
+        >
           {matches.map((match, idx) => (
             <button
               key={match.id}
               type="button"
+              role="tab"
+              aria-selected={idx === selectedIdx}
               onClick={() => setSelectedIdx(idx)}
-              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`min-h-8 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors ${
                 idx === selectedIdx
-                  ? "border-teal-600 bg-teal-600 text-white"
-                  : "border-border/60 bg-background/70 text-muted-foreground hover:text-foreground"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
               }`}
             >
-              {idx + 1}. {match.matchedText ?? match.id}
+              {match.matchedText ?? match.id}
             </button>
           ))}
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-border/60 bg-muted/30 p-3 sm:p-5">
+      <div className="rounded-md bg-muted/60 p-3 sm:p-5">
         {renderScene(scene, phase === "recording")}
       </div>
 
       {activeMatch ? (
-        <div className="rounded-xl border border-border/60 bg-background/85 p-2.5 text-xs shadow-sm">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="inline-flex shrink-0 items-center rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
-              Literal Meaning
-            </span>
-            <span className="font-medium text-foreground">
+        <dl className="grid gap-px overflow-hidden rounded-md border bg-border text-sm sm:grid-cols-2">
+          <div className="bg-card p-3">
+            <dt className="text-xs font-semibold text-destructive">What it sounds like</dt>
+            <dd className="mt-1 leading-snug text-foreground">
               {activeMatch.literalMeaning}
-            </span>
+            </dd>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-            <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-              Natural English
-            </span>
-            <span className="font-medium text-foreground">
+          <div className="bg-card p-3">
+            <dt className="text-xs font-semibold text-success">Say instead</dt>
+            <dd className="mt-1 font-medium leading-snug text-foreground">
               {activeMatch.naturalCorrection}
-            </span>
+            </dd>
           </div>
-        </div>
+        </dl>
       ) : (
         <p className="text-center text-sm leading-relaxed text-muted-foreground">
           {scene.caption}

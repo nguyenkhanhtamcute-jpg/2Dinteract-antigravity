@@ -1,14 +1,21 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Be_Vietnam_Pro } from 'next/font/google';
 import { ThemeProviderWrapper } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { AuthProvider } from '@/components/auth-provider';
 
-const inter = Inter({ subsets: ['latin'] });
+// Be Vietnam Pro: clean geometric sans with proper Vietnamese diacritics,
+// which matter because several UI labels are in Vietnamese.
+const sans = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: '2Dinteract — English Speaking Practice',
+  title: '2Dinteract: English speaking practice',
   description:
     'Practice English speaking with prompts, live transcription, instant scoring and 2D semantic visualization.',
   openGraph: {
@@ -34,19 +41,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} overflow-x-hidden`}>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <body className="overflow-x-hidden font-sans">
         <ThemeProviderWrapper>
           <AuthProvider>
-            <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-b from-background via-background to-teal-50/50 dark:to-teal-950/10">
+            <div className="flex min-h-[100dvh] flex-col overflow-x-hidden">
               <Header />
-              <main className="mx-auto w-full max-w-5xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
+              <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
                 {children}
               </main>
-              <footer className="border-t border-border/60 py-6">
-                <p className="text-center text-sm text-muted-foreground">
-                  2Dinteract — Practice English, one conversation at a time.
-                </p>
+              <footer className="border-t border-border/70">
+                <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  <p>2Dinteract. Speaking practice for Grade 11 English.</p>
+                  <p>Works best in Chrome or Edge.</p>
+                </div>
               </footer>
             </div>
           </AuthProvider>
