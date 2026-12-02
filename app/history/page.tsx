@@ -32,7 +32,7 @@ import { isConversationMode, conversationModeLabel } from "@/lib/conversation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/auth-provider";
 import { SignInButton } from "@/components/account-menu";
-import { getTopic } from "@/lib/topics";
+import { findTopicByLabel } from "@/lib/topics";
 
 interface SessionRow {
   id: string;
@@ -272,7 +272,7 @@ export default function HistoryPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {sessions.map((s) => {
-              const topic = getTopic(s.topic);
+              const topicName = findTopicByLabel(s.topic)?.name ?? (s.topic || "Practice");
               return (
                 <div
                   key={s.id}
@@ -282,7 +282,7 @@ export default function HistoryPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="secondary" className="rounded-full">
-                          {topic.name}
+                          {topicName}
                         </Badge>
                         {s.conversation_mode ? (
                           <Badge variant="outline" className="rounded-full">

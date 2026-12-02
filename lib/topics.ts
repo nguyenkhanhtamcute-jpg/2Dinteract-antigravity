@@ -272,3 +272,27 @@ export const topics: Topic[] = [
 export function getTopic(id: string): Topic {
   return topics.find((t) => t.id === id) ?? topics[0];
 }
+
+/** The value stored in practice_sessions.topic, e.g. "Unit 1: A Long and Healthy Life". */
+export function topicLabel(topic: Topic): string {
+  return `Unit ${topic.unit}: ${topic.name}`;
+}
+
+/**
+ * Finds the topic for a stored practice_sessions.topic value: the saved label,
+ * a bare topic name, or a topic id. Returns null for anything else, so callers
+ * can show the raw value instead of silently falling back to Unit 1.
+ */
+export function findTopicByLabel(value: string): Topic | null {
+  const text = value.trim();
+  if (!text) return null;
+  const byId = topics.find((t) => t.id === text);
+  if (byId) return byId;
+  const lower = text.toLowerCase();
+  const byName = topics.find(
+    (t) => t.name.toLowerCase() === lower || topicLabel(t).toLowerCase() === lower
+  );
+  if (byName) return byName;
+  const unit = /^unit\s+(\d+)\b/i.exec(text);
+  return unit ? topics.find((t) => t.unit === Number(unit[1])) ?? null : null;
+}

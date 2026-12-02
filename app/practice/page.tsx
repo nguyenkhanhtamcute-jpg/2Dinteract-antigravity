@@ -32,7 +32,7 @@ import {
 } from "@/lib/conversation";
 import { computeScore, type ScoreResult } from "@/lib/scoring";
 import { StickFigureScene } from "@/components/stick-figure-scene";
-import { getTopic, topics } from "@/lib/topics";
+import { getTopic, topicLabel, topics } from "@/lib/topics";
 import { insertPracticeSession, type SaveResult } from "@/lib/supabase";
 import { SignInButton } from "@/components/account-menu";
 
@@ -137,7 +137,7 @@ function PracticeInner() {
       setSaveResult(null);
       try {
         const saved = await insertPracticeSession({
-          topic: `Unit ${topic.unit}: ${topic.name}`,
+          topic: topicLabel(topic),
           prompt: askedPrompt || prompt.question,
           transcript: finalTranscript,
           score: scoreResult.score,
