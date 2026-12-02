@@ -66,7 +66,6 @@ export function AccountMenu() {
   if (!user) {
     return (
       <SignInButton
-        size="sm"
         label="Sign in"
         className="rounded-full"
       />

@@ -10,17 +10,17 @@
 
 - **Trình duyệt:** dùng **Google Chrome**, **Microsoft Edge** hoặc **Safari**. *Firefox không nhận được giọng nói.*
 - **Micro:** máy tính có micro, hoặc tai nghe có micro. Trên điện thoại thì dùng micro có sẵn.
-- **Tài khoản Gmail:** cần có để lưu lịch sử luyện tập. Nếu chưa đăng nhập, em vẫn luyện được nhưng kết quả sẽ không được lưu.
+- **Tài khoản Gmail:** bắt buộc. Phải đăng nhập mới vào được trang luyện nói và trang lịch sử.
 - **Nơi yên tĩnh:** tiếng ồn xung quanh làm app nghe sai từ.
 
 ---
 
 ## 2. Đăng nhập bằng Gmail
 
-1. Mở trang web, bấm nút **Sign in** ở góc trên bên phải.
+1. Mở trang web, bấm **Sign in with Google** ở giữa trang chủ (hoặc nút **Sign in** ở góc trên bên phải).
 2. Chọn tài khoản Gmail của em (hoặc đăng nhập Gmail nếu máy chưa có).
 3. Nếu Google hỏi có cho phép 2Dinteract xem tên và email không, bấm **Tiếp tục / Continue**.
-4. Em được đưa về lại trang cũ. Ở góc phải giờ hiện **ảnh đại diện** của em, tức là đã đăng nhập xong.
+4. Em được đưa về lại trang cũ. Ở góc phải giờ hiện **ảnh đại diện** của em, trang chủ chào *Welcome back* kèm danh sách 10 Unit, và thanh menu có thêm mục **Practice**, **History**.
 
 > 🔒 Lịch sử luyện tập gắn với tài khoản Gmail của em. **Chỉ em mới xem được**: bạn bè hay người dùng chung máy không thấy kết quả của em.
 
@@ -30,7 +30,7 @@
 
 ## 3. Luyện nói
 
-1. Bấm **Start practising** ở trang chủ, hoặc mục **Practice** trên thanh menu.
+1. Bấm **Start practising** hoặc bấm thẳng vào một ô Unit ở trang chủ, hoặc mục **Practice** trên thanh menu.
 2. **Chọn Unit** ở ô chọn phía trên (ví dụ *Unit 1: A Long and Healthy Life*).
 3. **Chọn chế độ luyện:**
 
@@ -46,7 +46,6 @@
    Thanh tiến độ gợi ý độ dài nên nói: khoảng **45 giây** (Luân phiên), **25 giây** (Phát từng câu), **2 phút** (Part 2). Hết thanh, app không tự dừng: em vẫn phải tự bấm micro để kết thúc.
 7. Xem điểm và nhận xét. Bên dưới điểm có một trong các dòng sau:
    - **Saved to your history.** Đã lưu.
-   - **Not saved. Sign in to keep your history.**: em chưa đăng nhập, bấm nút Google bên cạnh để đăng nhập.
    - **Not saved. Check your connection.**: mạng có vấn đề, thử lại sau.
 8. Các nút sau khi nói xong:
    - **Play back**: máy đọc lại câu em vừa nói bằng giọng bản xứ, để em so cách phát âm.

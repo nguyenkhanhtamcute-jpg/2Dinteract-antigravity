@@ -36,6 +36,7 @@ import { StickFigureScene } from "@/components/stick-figure-scene";
 import { getTopic, topicLabel, topics } from "@/lib/topics";
 import { insertPracticeSession, type SaveResult } from "@/lib/supabase";
 import { SignInButton } from "@/components/account-menu";
+import { RequireAuth } from "@/components/require-auth";
 
 type Phase = "idle" | "recording" | "review";
 
@@ -73,9 +74,14 @@ function getRecognitionCtor(): RecognitionCtor {
 
 export default function PracticePage() {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
-      <PracticeInner />
-    </Suspense>
+    <RequireAuth
+      title="Sign in to practise"
+      body="Practice is for signed-in students so every answer is saved to your own history."
+    >
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
+        <PracticeInner />
+      </Suspense>
+    </RequireAuth>
   );
 }
 

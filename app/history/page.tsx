@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { format, formatDistanceToNow } from "date-fns";
-import { ArrowRight, Clock, History as HistoryIcon, Trash2 } from "lucide-react";
+import { ArrowRight, Clock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +16,8 @@ import {
 import { isConversationMode, conversationModeLabel } from "@/lib/conversation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/auth-provider";
-import { SignInButton } from "@/components/account-menu";
+import { EmptyPanel } from "@/components/empty-panel";
+import { RequireAuth } from "@/components/require-auth";
 import { findTopicByLabel } from "@/lib/topics";
 
 interface SessionRow {
@@ -40,12 +41,23 @@ function scoreTone(score: number) {
 }
 
 export default function HistoryPage() {
+  return (
+    <RequireAuth
+      title="Sign in to see your history"
+      body="Your sessions are saved to your Google account, so only you can see them."
+    >
+      <HistoryContent />
+    </RequireAuth>
+  );
+}
+
+function HistoryContent() {
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SessionRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const userId = user?.id ?? null;
 
   const load = useCallback(async () => {
@@ -139,16 +151,6 @@ export default function HistoryPage() {
     }
     return streak;
   })();
-
-  if (supabase && !authLoading && !user) {
-    return (
-      <EmptyPanel
-        title="Sign in to see your history"
-        body="Your sessions are saved to your Google account, so only you can see them."
-        action={<SignInButton size="lg" />}
-      />
-    );
-  }
 
   if (error) {
     return (
@@ -310,27 +312,6 @@ export default function HistoryPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-
-function EmptyPanel({
-  title,
-  body,
-  action,
-}: {
-  title: string;
-  body: string;
-  action: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto flex max-w-lg flex-col items-center rounded-lg border border-dashed bg-card px-6 py-14 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-        <HistoryIcon className="h-5 w-5" />
-      </span>
-      <h2 className="mt-4 text-lg font-semibold text-foreground">{title}</h2>
-      <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">{body}</p>
-      <div className="mt-6">{action}</div>
     </div>
   );
 }

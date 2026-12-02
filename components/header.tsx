@@ -7,12 +7,13 @@ import { useTheme } from "next-themes";
 import { Menu, Mic, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account-menu";
+import { useAuth } from "@/components/auth-provider";
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/practice", label: "Practice" },
-  { href: "/history", label: "History" },
-  { href: "/settings", label: "Settings" },
+const allLinks = [
+  { href: "/", label: "Home", private: false },
+  { href: "/practice", label: "Practice", private: true },
+  { href: "/history", label: "History", private: true },
+  { href: "/settings", label: "Settings", private: false },
 ];
 
 function ThemeToggle() {
@@ -45,6 +46,9 @@ function ThemeToggle() {
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { user, available } = useAuth();
+  // Practice and History need an account, so guests only see public pages.
+  const links = allLinks.filter((link) => !link.private || user || !available);
 
   useEffect(() => {
     setOpen(false);
