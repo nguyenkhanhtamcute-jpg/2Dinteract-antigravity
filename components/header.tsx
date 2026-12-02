@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Menu, Mic, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountMenu } from "@/components/account-menu";
 
 const links = [
   { href: "/", label: "Home" },
@@ -81,6 +82,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <AccountMenu />
           <ThemeToggle />
           <Button
             variant="ghost"

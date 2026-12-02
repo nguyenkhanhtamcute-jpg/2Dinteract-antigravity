@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/dialog";
 import { isConversationMode, conversationModeLabel } from "@/lib/conversation";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/components/auth-provider";
+import { SignInButton } from "@/components/account-menu";
 import { getTopic } from "@/lib/topics";
 
 interface SessionRow {
@@ -66,15 +68,22 @@ export default function HistoryPage() {
   const [deleteTarget, setDeleteTarget] = useState<SessionRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+
   const load = useCallback(async () => {
     if (!supabase) {
       setError("History is unavailable because the database is not connected.");
       return;
     }
+    if (!userId) return;
+    setError(null);
     try {
+      // RLS already limits rows to this user; the filter keeps intent explicit.
       const { data, error: err } = await supabase
         .from("practice_sessions")
         .select("*")
+        .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(100);
       if (err) throw err;
@@ -104,9 +113,11 @@ export default function HistoryPage() {
     } catch {
       setError("Could not load your practice history. Please try again.");
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
+    // A different (or no) account must never see the previous one's rows.
+    setSessions(null);
     load();
   }, [load]);
 
@@ -151,6 +162,24 @@ export default function HistoryPage() {
     }
     return streak;
   })();
+
+  if (supabase && !authLoading && !user) {
+    return (
+      <Card className="mx-auto max-w-lg text-center">
+        <CardContent className="flex flex-col items-center p-10">
+          <TrendingUp className="h-10 w-10 text-muted-foreground/50" />
+          <h1 className="mt-4 text-lg font-semibold text-foreground">
+            Sign in to see your history
+          </h1>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            Your practice sessions are saved to your Google account, so only
+            you can see them.
+          </p>
+          <SignInButton className="mt-6 rounded-full" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (error) {
     return (

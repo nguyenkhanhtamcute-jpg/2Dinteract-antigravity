@@ -6,7 +6,14 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured = Boolean(url && key);
 
-export const supabase = isSupabaseConfigured ? createClient(url!, key!) : null;
+export const supabase = isSupabaseConfigured
+  ? createClient(url!, key!, {
+      auth: { flowType: "pkce", persistSession: true, detectSessionInUrl: true },
+    })
+  : null;
+
+/** "signed-out" means the row was not sent: history needs a Google sign-in. */
+export type SaveResult = "saved" | "signed-out" | "error";
 
 export interface PracticeSessionInsert {
   topic: string;
@@ -38,10 +45,16 @@ function missingModeColumn(error: {
  * Saves a practice row. If the database has not picked up conversation_mode
  * yet, retries without that column so older projects still store the session.
  */
-export async function insertPracticeSession(row: PracticeSessionInsert): Promise<boolean> {
-  if (!supabase) return false;
+export async function insertPracticeSession(
+  row: PracticeSessionInsert
+): Promise<SaveResult> {
+  if (!supabase) return "error";
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  if (!userId) return "signed-out";
   const score = Math.round(row.score);
   const base = {
+    user_id: userId,
     topic: row.topic,
     prompt: row.prompt,
     transcript: row.transcript.trim().slice(0, 4000),
@@ -55,8 +68,8 @@ export async function insertPracticeSession(row: PracticeSessionInsert): Promise
   const withMode = await supabase
     .from("practice_sessions")
     .insert({ ...base, conversation_mode: mode });
-  if (!withMode.error) return true;
-  if (!missingModeColumn(withMode.error)) return false;
+  if (!withMode.error) return "saved";
+  if (!missingModeColumn(withMode.error)) return "error";
   const legacy = await supabase.from("practice_sessions").insert(base);
-  return !legacy.error;
+  return legacy.error ? "error" : "saved";
 }

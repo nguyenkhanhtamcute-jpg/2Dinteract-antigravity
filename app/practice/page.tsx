@@ -33,7 +33,8 @@ import {
 import { computeScore, type ScoreResult } from "@/lib/scoring";
 import { StickFigureScene } from "@/components/stick-figure-scene";
 import { getTopic, topics } from "@/lib/topics";
-import { insertPracticeSession } from "@/lib/supabase";
+import { insertPracticeSession, type SaveResult } from "@/lib/supabase";
+import { SignInButton } from "@/components/account-menu";
 
 type Phase = "idle" | "recording" | "review";
 
@@ -99,7 +100,7 @@ function PracticeInner() {
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<ScoreResult | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveResult, setSaveResult] = useState<SaveResult | null>(null);
   const [playing, setPlaying] = useState(false);
   const [showSimulation, setShowSimulation] = useState(true);
   const [isDemo, setIsDemo] = useState(false);
@@ -133,9 +134,9 @@ function PracticeInner() {
     ) => {
       if (finalTranscript.trim().length === 0) return;
       setSaving(true);
-      setSaveError(false);
+      setSaveResult(null);
       try {
-        const ok = await insertPracticeSession({
+        const saved = await insertPracticeSession({
           topic: `Unit ${topic.unit}: ${topic.name}`,
           prompt: askedPrompt || prompt.question,
           transcript: finalTranscript,
@@ -146,9 +147,9 @@ function PracticeInner() {
           duration_seconds: Math.round(duration),
           conversation_mode: scoreResult.conversationMode ?? "turn",
         });
-        if (!ok) setSaveError(true);
+        setSaveResult(saved);
       } catch {
-        setSaveError(true);
+        setSaveResult("error");
       } finally {
         setSaving(false);
       }
@@ -292,7 +293,7 @@ function PracticeInner() {
     setTranscript(demoTranscript);
     setElapsed(demoDuration);
     setSaving(false);
-    setSaveError(false);
+    setSaveResult(null);
     setIsDemo(true);
 
     const scoreResult = computeScore(
@@ -779,7 +780,14 @@ function PracticeInner() {
                         <p className="text-xs text-muted-foreground">
                           Saving to history…
                         </p>
-                      ) : saveError ? (
+                      ) : saveResult === "signed-out" ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                          <p className="text-xs text-muted-foreground">
+                            Not saved — sign in to keep your history.
+                          </p>
+                          <SignInButton size="sm" className="h-7 rounded-full text-xs" />
+                        </div>
+                      ) : saveResult === "error" ? (
                         <p className="text-xs text-amber-600 dark:text-amber-400">
                           Not saved — check your connection.
                         </p>

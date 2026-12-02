@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { ThemeProviderWrapper } from '@/components/theme-provider';
 import { Header } from '@/components/header';
+import { AuthProvider } from '@/components/auth-provider';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -36,17 +37,19 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} overflow-x-hidden`}>
         <ThemeProviderWrapper>
-          <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-b from-background via-background to-teal-50/50 dark:to-teal-950/10">
-            <Header />
-            <main className="mx-auto w-full max-w-5xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
-              {children}
-            </main>
-            <footer className="border-t border-border/60 py-6">
-              <p className="text-center text-sm text-muted-foreground">
-                2Dinteract — Practice English, one conversation at a time.
-              </p>
-            </footer>
-          </div>
+          <AuthProvider>
+            <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-b from-background via-background to-teal-50/50 dark:to-teal-950/10">
+              <Header />
+              <main className="mx-auto w-full max-w-5xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
+                {children}
+              </main>
+              <footer className="border-t border-border/60 py-6">
+                <p className="text-center text-sm text-muted-foreground">
+                  2Dinteract — Practice English, one conversation at a time.
+                </p>
+              </footer>
+            </div>
+          </AuthProvider>
         </ThemeProviderWrapper>
       </body>
     </html>
