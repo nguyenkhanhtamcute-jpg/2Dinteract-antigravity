@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { format, formatDistanceToNow } from "date-fns";
+import { vi as viLocale } from "date-fns/locale";
 import { ArrowRight, Clock, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { isConversationMode, conversationModeLabel } from "@/lib/conversation";
+import { isConversationMode, type ConversationMode } from "@/lib/conversation";
+import { useLanguage } from "@/components/language-provider";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/auth-provider";
 import { EmptyPanel } from "@/components/empty-panel";
@@ -31,7 +33,7 @@ interface SessionRow {
   duration_seconds: number | null;
   created_at: string;
   /** Null on sessions saved before conversation modes existed. */
-  conversation_mode: string | null;
+  conversation_mode: ConversationMode | null;
 }
 
 function scoreTone(score: number) {
@@ -42,10 +44,7 @@ function scoreTone(score: number) {
 
 export default function HistoryPage() {
   return (
-    <RequireAuth
-      title="Sign in to see your history"
-      body="Your sessions are saved to your Google account, so only you can see them."
-    >
+    <RequireAuth page="history">
       <HistoryContent />
     </RequireAuth>
   );
@@ -53,16 +52,20 @@ export default function HistoryPage() {
 
 function HistoryContent() {
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Stored as a key so switching language re-renders the message without a refetch.
+  const [error, setError] = useState<"unavailable" | "loadFailed" | "deleteFailed" | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SessionRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const { user } = useAuth();
+  const { t, lang } = useLanguage();
+  const th = t.history;
+  const dateLocale = lang === "vi" ? viLocale : undefined;
   const userId = user?.id ?? null;
 
   const load = useCallback(async () => {
     if (!supabase) {
-      setError("History is unavailable because the database is not connected.");
+      setError("unavailable");
       return;
     }
     if (!userId) return;
@@ -100,7 +103,7 @@ function HistoryContent() {
         })
       );
     } catch {
-      setError("Could not load your practice history. Please try again.");
+      setError("loadFailed");
     }
   }, [userId]);
 
@@ -124,7 +127,7 @@ function HistoryContent() {
       );
       setDeleteTarget(null);
     } catch {
-      setError("Could not delete that session. Please try again.");
+      setError("deleteFailed");
     } finally {
       setDeleting(false);
     }
@@ -155,11 +158,11 @@ function HistoryContent() {
   if (error) {
     return (
       <EmptyPanel
-        title="History did not load"
-        body={error}
+        title={th.loadFailedTitle}
+        body={th[error]}
         action={
           <Button variant="outline" onClick={load}>
-            Try again
+            {th.tryAgain}
           </Button>
         }
       />
@@ -168,7 +171,7 @@ function HistoryContent() {
 
   if (sessions === null) {
     return (
-      <div className="space-y-6" aria-busy="true" aria-label="Loading history">
+      <div className="space-y-6" aria-busy="true" aria-label={th.loading}>
         <div className="h-9 w-56 animate-pulse rounded-full bg-muted" />
         <div className="h-24 animate-pulse rounded-lg bg-muted" />
         {[0, 1, 2].map((i) => (
@@ -179,13 +182,10 @@ function HistoryContent() {
   }
 
   const stats = [
-    { label: "Sessions", value: String(completed) },
-    { label: "Average score", value: avgScore > 0 ? String(avgScore) : "None yet" },
-    { label: "Best score", value: bestScore > 0 ? String(bestScore) : "None yet" },
-    {
-      label: "Day streak",
-      value: `${streakDays} day${streakDays === 1 ? "" : "s"}`,
-    },
+    { label: th.sessions, value: String(completed) },
+    { label: th.average, value: avgScore > 0 ? String(avgScore) : th.noneYet },
+    { label: th.best, value: bestScore > 0 ? String(bestScore) : th.noneYet },
+    { label: th.streak, value: th.days(streakDays) },
   ];
 
   return (
@@ -193,15 +193,15 @@ function HistoryContent() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Your progress
+            {th.title}
           </h1>
           <p className="mt-1 text-muted-foreground">
-            Every saved session, newest first.
+            {th.subtitle}
           </p>
         </div>
         <Button asChild>
           <Link href="/practice">
-            Practise now
+            {th.practiseNow}
             <ArrowRight />
           </Link>
         </Button>
@@ -220,18 +220,18 @@ function HistoryContent() {
 
       {sessions.length === 0 ? (
         <EmptyPanel
-          title="No sessions yet"
-          body="Answer your first question and it will show up here with its score."
+          title={th.emptyTitle}
+          body={th.emptyBody}
           action={
             <Button asChild>
-              <Link href="/practice">Start your first session</Link>
+              <Link href="/practice">{th.emptyAction}</Link>
             </Button>
           }
         />
       ) : (
         <ul className="space-y-3">
           {sessions.map((s) => {
-            const topicName = findTopicByLabel(s.topic)?.name ?? (s.topic || "Practice");
+            const topicName = findTopicByLabel(s.topic)?.name ?? (s.topic || th.fallbackTopic);
             return (
               <li
                 key={s.id}
@@ -241,7 +241,7 @@ function HistoryContent() {
                   className={`flex h-12 w-12 items-center justify-center rounded-full border-2 text-base font-bold tabular-nums ${scoreTone(
                     s.score
                   )}`}
-                  aria-label={`Score ${s.score}`}
+                  aria-label={th.score(s.score)}
                 >
                   {s.score}
                 </span>
@@ -250,15 +250,15 @@ function HistoryContent() {
                     <span className="font-semibold text-foreground">{topicName}</span>
                     {s.conversation_mode ? (
                       <span className="text-muted-foreground">
-                        {conversationModeLabel(s.conversation_mode)}
+                        {t.modes[s.conversation_mode].label}
                       </span>
                     ) : null}
                     <time
                       dateTime={s.created_at}
-                      title={format(new Date(s.created_at), "PPpp")}
+                      title={format(new Date(s.created_at), "PPpp", { locale: dateLocale })}
                       className="text-muted-foreground"
                     >
-                      {formatDistanceToNow(new Date(s.created_at), { addSuffix: true })}
+                      {formatDistanceToNow(new Date(s.created_at), { addSuffix: true, locale: dateLocale })}
                     </time>
                   </div>
                   <p className="mt-2 line-clamp-2 text-sm font-medium text-foreground">
@@ -272,14 +272,14 @@ function HistoryContent() {
                       <Clock className="h-3.5 w-3.5" />
                       {Math.round(s.duration_seconds ?? 0)}s
                     </span>
-                    <span className="tabular-nums">{s.word_count ?? 0} words</span>
-                    <span className="tabular-nums">{s.filler_count ?? 0} fillers</span>
+                    <span className="tabular-nums">{th.words(s.word_count ?? 0)}</span>
+                    <span className="tabular-nums">{th.fillers(s.filler_count ?? 0)}</span>
                   </p>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Delete session"
+                  aria-label={th.deleteSession}
                   className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setDeleteTarget(s)}
                 >
@@ -297,17 +297,17 @@ function HistoryContent() {
       >
         <DialogContent className="rounded-lg">
           <DialogHeader>
-            <DialogTitle>Delete this session?</DialogTitle>
+            <DialogTitle>{th.deleteTitle}</DialogTitle>
             <DialogDescription>
-              It will be removed from your history. This cannot be undone.
+              {th.deleteBody}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Cancel
+              {th.cancel}
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? th.deleting : th.delete}
             </Button>
           </DialogFooter>
         </DialogContent>

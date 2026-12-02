@@ -6,6 +6,8 @@ import type {
   SemanticMatch,
   SemanticSceneId,
 } from "@/lib/scoring";
+import { useLanguage } from "@/components/language-provider";
+import type { Dict } from "@/lib/i18n";
 
 type Mood = "happy" | "excited" | "sad" | "flat" | "worried" | "sleep";
 type ArmPose =
@@ -916,26 +918,26 @@ function FallbackScene({ phrase }: { phrase: string }) {
 function selectScene(
   phase: "idle" | "recording" | "review",
   result: ScoreResult | null,
-  activeMatch: SemanticMatch | null
+  activeMatch: SemanticMatch | null,
+  copy: Dict["stage"]
 ): SceneContent {
   if (phase === "recording") {
     return {
       key: "listening",
-      caption: "The figures are listening. Speak clearly and naturally.",
+      caption: copy.listening,
     };
   }
   if (phase !== "review" || !result) {
     return {
       key: "listening",
-      caption: "The figures are waiting for your answer.",
+      caption: copy.waiting,
     };
   }
 
   if (result.wordCount === 0) {
     return {
       key: "listening",
-      caption:
-        "We didn't catch any words. Try speaking a little louder and closer to the microphone.",
+      caption: copy.noWords,
     };
   }
 
@@ -945,20 +947,20 @@ function selectScene(
     return {
       key: sceneId,
       phrase: activeMatch?.matchedText ?? result.phrasesMissed[0] ?? "Hmm",
-      caption: activeMatch?.literalMeaning ?? "Let's refine that phrasing.",
+      caption: activeMatch?.literalMeaning ?? copy.refine,
     };
   }
 
   if (result.score >= 80) {
     return {
       key: "celebrate",
-      caption: "Your meaning came across clearly. The figures are celebrating.",
+      caption: copy.celebrate,
     };
   }
 
   return {
     key: "neutral",
-    caption: "Good effort. Tighten the phrasing for a higher score.",
+    caption: copy.neutral,
   };
 }
 
@@ -999,6 +1001,7 @@ export function StickFigureScene({
   result: ScoreResult | null;
 }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -1015,14 +1018,14 @@ export function StickFigureScene({
 
   const activeMatch =
     matches.length > 0 ? matches[selectedIdx] ?? matches[0] : null;
-  const scene = selectScene(phase, result, activeMatch);
+  const scene = selectScene(phase, result, activeMatch, t.stage);
 
   return (
     <div className="flex w-full flex-col gap-3">
       {matches.length > 1 ? (
         <div
           role="tablist"
-          aria-label="Mistakes found in your answer"
+          aria-label={t.stage.mistakesTabs}
           className="flex flex-wrap items-center justify-center gap-1.5"
         >
           {matches.map((match, idx) => (
@@ -1051,13 +1054,13 @@ export function StickFigureScene({
       {activeMatch ? (
         <dl className="grid gap-px overflow-hidden rounded-md border bg-border text-sm sm:grid-cols-2">
           <div className="bg-card p-3">
-            <dt className="text-xs font-semibold text-destructive">What it sounds like</dt>
+            <dt className="text-xs font-semibold text-destructive">{t.stage.soundsLike}</dt>
             <dd className="mt-1 leading-snug text-foreground">
               {activeMatch.literalMeaning}
             </dd>
           </div>
           <div className="bg-card p-3">
-            <dt className="text-xs font-semibold text-success">Say instead</dt>
+            <dt className="text-xs font-semibold text-success">{t.stage.sayInstead}</dt>
             <dd className="mt-1 font-medium leading-snug text-foreground">
               {activeMatch.naturalCorrection}
             </dd>

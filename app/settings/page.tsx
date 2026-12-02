@@ -3,15 +3,19 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, Monitor, Moon, Sun } from "lucide-react";
+import { useLanguage } from "@/components/language-provider";
+import { LANGS } from "@/lib/i18n";
 
 const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "Match device", icon: Monitor },
+  { value: "light", icon: Sun },
+  { value: "dark", icon: Moon },
+  { value: "system", icon: Monitor },
 ] as const;
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { t, lang, setLang } = useLanguage();
+  const ts = t.settings;
   const [mounted, setMounted] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
 
@@ -39,17 +43,17 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Settings
+          {ts.title}
         </h1>
-        <p className="mt-1 text-muted-foreground">How 2Dinteract looks on this device.</p>
+        <p className="mt-1 text-muted-foreground">{ts.subtitle}</p>
       </div>
 
       <section className="rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="theme-heading">
         <h2 id="theme-heading" className="font-semibold text-foreground">
-          Theme
+          {ts.theme}
         </h2>
         <div role="radiogroup" aria-labelledby="theme-heading" className="mt-4 grid grid-cols-3 gap-3">
-          {THEMES.map(({ value, label, icon: Icon }) => {
+          {THEMES.map(({ value, icon: Icon }) => {
             const active = current === value;
             return (
               <button
@@ -65,7 +69,37 @@ export default function SettingsPage() {
                 }`}
               >
                 <Icon className="h-5 w-5" />
-                {label}
+                {ts[value]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="lang-heading">
+        <h2 id="lang-heading" className="font-semibold text-foreground">
+          {ts.language}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{ts.languageHint}</p>
+        <div role="radiogroup" aria-labelledby="lang-heading" className="mt-4 grid grid-cols-2 gap-3">
+          {LANGS.map((option) => {
+            const active = lang === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                lang={option.value}
+                onClick={() => setLang(option.value)}
+                className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-md border p-3 text-sm font-medium transition-colors ${
+                  active
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                }`}
+              >
+                <span className="text-xs font-bold">{option.short}</span>
+                {option.label}
               </button>
             );
           })}
@@ -74,7 +108,7 @@ export default function SettingsPage() {
 
       <section className="rounded-lg border bg-card p-5 sm:p-6" aria-labelledby="mic-heading">
         <h2 id="mic-heading" className="font-semibold text-foreground">
-          Microphone and speech
+          {ts.mic}
         </h2>
         <div
           className={`mt-4 flex items-start gap-3 rounded-md p-4 text-sm ${
@@ -88,21 +122,15 @@ export default function SettingsPage() {
           )}
           <div>
             <p className="font-semibold text-foreground">
-              {speechSupported
-                ? "Speech recognition works in this browser"
-                : "Speech recognition is not available here"}
+              {speechSupported ? ts.speechOk : ts.speechMissing}
             </p>
             <p className="mt-0.5 text-muted-foreground">
-              {speechSupported
-                ? "You can record answers on the Practice page."
-                : "Open 2Dinteract in Chrome or Edge to record answers."}
+              {speechSupported ? ts.speechOkBody : ts.speechMissingBody}
             </p>
           </div>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          Your browser asks for microphone permission the first time you record.
-          Speech is turned into text by the browser, and only the final text is
-          saved to your history.
+          {ts.micNote}
         </p>
       </section>
     </div>

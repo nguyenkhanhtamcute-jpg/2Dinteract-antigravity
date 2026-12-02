@@ -1,6 +1,10 @@
-import { CONVERSATION_MODES } from "@/lib/conversation";
+"use client";
+
+import { CONVERSATION_MODE_IDS } from "@/lib/conversation";
+import { useLanguage } from "@/components/language-provider";
 
 export function ModesSection() {
+  const { t } = useLanguage();
   return (
     <section
       aria-labelledby="modes-heading"
@@ -11,16 +15,15 @@ export function ModesSection() {
           id="modes-heading"
           className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
         >
-          Three ways to practise
+          {t.welcome.modesTitle}
         </h2>
         <p className="mt-3 max-w-[40ch] text-muted-foreground">
-          Short turns build fluency. The topic card trains the longer talk you
-          need in a speaking test.
+          {t.welcome.modesBody}
         </p>
       </div>
       <ol className="space-y-6">
-        {CONVERSATION_MODES.map((mode) => (
-          <li key={mode.id} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
+        {CONVERSATION_MODE_IDS.map((id) => t.modes[id]).map((mode) => (
+          <li key={mode.label} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
             <div>
               <p className="font-semibold text-foreground">{mode.label}</p>
               <p className="text-sm text-muted-foreground">{mode.hint}</p>

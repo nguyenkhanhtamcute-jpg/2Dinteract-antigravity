@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { topics } from "@/lib/topics";
+import { useLanguage } from "@/components/language-provider";
 
 function firstName(user: User | null): string | null {
   const full = user?.user_metadata?.full_name as string | undefined;
@@ -15,6 +16,7 @@ function firstName(user: User | null): string | null {
 /** Home page for signed-in students: jump straight into a unit. */
 export function Dashboard({ user }: { user: User | null }) {
   const [sessions, setSessions] = useState<number | null>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     let active = true;
@@ -43,30 +45,28 @@ export function Dashboard({ user }: { user: User | null }) {
       <section className="rise-in flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {name ? `Welcome back, ${name}` : "Welcome back"}
+            {t.dashboard.greeting(name)}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {sessions && sessions > 0
-              ? `You have finished ${sessions} session${sessions === 1 ? "" : "s"}. Pick a unit to keep going.`
-              : "Pick a unit to start your first session."}
+            {t.dashboard.progress(sessions ?? 0)}
           </p>
         </div>
         <div className="flex gap-3">
           <Button asChild size="lg">
             <Link href="/practice">
-              Start practising
+              {t.dashboard.start}
               <ArrowRight />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/history">See your progress</Link>
+            <Link href="/history">{t.dashboard.seeProgress}</Link>
           </Button>
         </div>
       </section>
 
       <section aria-labelledby="units-heading">
         <h2 id="units-heading" className="text-xl font-bold tracking-tight text-foreground">
-          Units in Global Success 11
+          {t.dashboard.unitsTitle}
         </h2>
         <ul className="mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {topics.map((topic, index) => {
@@ -82,15 +82,15 @@ export function Dashboard({ user }: { user: User | null }) {
                       <Icon className="h-[18px] w-[18px]" aria-hidden />
                     </span>
                     <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                      Unit {topic.unit}
+                      {t.dashboard.unit(topic.unit)}
                     </span>
                   </div>
                   <h3 className="mt-4 font-semibold leading-snug text-foreground">{topic.name}</h3>
                   <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                    {topic.description}
+                    {t.dashboard.topicDescription[topic.id] ?? topic.description}
                   </p>
                   <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    Practise
+                    {t.dashboard.practise}
                     <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </span>
                 </Link>

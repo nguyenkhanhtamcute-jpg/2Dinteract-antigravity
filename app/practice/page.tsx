@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  CONVERSATION_MODES,
+  CONVERSATION_MODE_IDS,
   followUpFor,
   part2Cues,
   type ConversationMode,
@@ -37,6 +37,7 @@ import { getTopic, topicLabel, topics } from "@/lib/topics";
 import { insertPracticeSession, type SaveResult } from "@/lib/supabase";
 import { SignInButton } from "@/components/account-menu";
 import { RequireAuth } from "@/components/require-auth";
+import { useLanguage } from "@/components/language-provider";
 
 type Phase = "idle" | "recording" | "review";
 
@@ -74,10 +75,7 @@ function getRecognitionCtor(): RecognitionCtor {
 
 export default function PracticePage() {
   return (
-    <RequireAuth
-      title="Sign in to practise"
-      body="Practice is for signed-in students so every answer is saved to your own history."
-    >
+    <RequireAuth page="practice">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
         <PracticeInner />
       </Suspense>
@@ -87,6 +85,8 @@ export default function PracticePage() {
 
 function PracticeInner() {
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
+  const tp = t.practice;
 
   const [topicId, setTopicId] = useState(() => {
     const fromUrl = searchParams.get("topic");
@@ -423,8 +423,7 @@ function PracticeInner() {
 
   const maxDuration = mode === "part2" ? 120 : mode === "step" ? 25 : 45;
   const recordingProgress = Math.min((elapsed / maxDuration) * 100, 100);
-  const modeInfo =
-    CONVERSATION_MODES.find((item) => item.id === mode) ?? CONVERSATION_MODES[0];
+  const modeInfo = t.modes[mode];
   const activeQuestion = mode === "turn" ? asked || prompt.question : prompt.question;
 
   const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(
@@ -432,34 +431,34 @@ function PracticeInner() {
   ).padStart(2, "0")}`;
   const promptMeta =
     mode === "part2"
-      ? "Topic card"
+      ? tp.metaTopicCard
       : mode === "turn" && activeQuestion !== prompt.question
-        ? "Follow-up question"
-        : `Question ${promptIndex + 1} of ${topic.prompts.length}`;
+        ? tp.metaFollowUp
+        : tp.metaQuestion(promptIndex + 1, topic.prompts.length);
   const locked = phase === "recording";
 
   const recorderTitle =
     phase === "recording"
-      ? "Listening"
+      ? tp.recorder.listening
       : phase === "review"
         ? mode === "turn" && queuedFollowUp
-          ? "Follow-up ready"
-          : "Recording finished"
+          ? tp.recorder.followUpReady
+          : tp.recorder.finished
         : mode === "step"
-          ? "Record one sentence"
+          ? tp.recorder.oneSentence
           : mode === "part2"
-            ? "Record your talk"
-            : "Record your answer";
+            ? tp.recorder.talk
+            : tp.recorder.answer;
   const recorderHint =
     phase === "recording"
-      ? "Tap the button again when you finish."
+      ? tp.hint.listening
       : phase === "review" && mode === "turn" && queuedFollowUp
-        ? "Tap the microphone to answer the follow-up, or try this turn again."
+        ? tp.hint.followUp
         : mode === "step"
-          ? "Say one sentence, then stop."
+          ? tp.hint.step
           : mode === "part2"
-            ? "Speak for one to two minutes, then stop for a summary."
-            : "Tap the microphone and answer in your own words.";
+            ? tp.hint.part2
+            : tp.hint.turn;
 
   return (
     <div className="space-y-5">
@@ -467,14 +466,14 @@ function PracticeInner() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Practice
+            {tp.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{modeInfo.description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={topicId} onValueChange={switchTopic} disabled={locked}>
-            <SelectTrigger className="w-full sm:w-72" aria-label="Unit">
-              <SelectValue placeholder="Select a unit" />
+            <SelectTrigger className="w-full sm:w-72" aria-label={tp.unit}>
+              <SelectValue placeholder={tp.selectUnit} />
             </SelectTrigger>
             <SelectContent>
               {topics.map((t) => (
@@ -486,7 +485,7 @@ function PracticeInner() {
           </Select>
           <Button variant="outline" onClick={nextPrompt} disabled={locked}>
             <SkipForward />
-            {mode === "step" ? "Next sentence" : "Next question"}
+            {mode === "step" ? tp.nextSentence : tp.nextQuestion}
           </Button>
         </div>
       </div>
@@ -494,10 +493,11 @@ function PracticeInner() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="radiogroup"
-          aria-label="Conversation mode"
+          aria-label={tp.modeGroup}
           className="grid w-full grid-cols-3 rounded-full border bg-card p-1 sm:inline-flex sm:w-auto"
         >
-          {CONVERSATION_MODES.map((item) => {
+          {CONVERSATION_MODE_IDS.map((id) => {
+            const item = { id, ...t.modes[id] };
             const selected = mode === item.id;
             return (
               <button
@@ -523,15 +523,15 @@ function PracticeInner() {
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
-            aria-label="Feedback display"
+            aria-label={tp.displayGroup}
             className="inline-flex rounded-full border bg-card p-1"
           >
             {[
-              { on: true, label: "Illustrated", Icon: ImageIcon },
-              { on: false, label: "Text only", Icon: TypeIcon },
+              { on: true, label: tp.illustrated, Icon: ImageIcon },
+              { on: false, label: tp.textOnly, Icon: TypeIcon },
             ].map(({ on, label, Icon }) => (
               <button
-                key={label}
+                key={String(on)}
                 type="button"
                 onClick={() => setShowSimulation(on)}
                 aria-pressed={showSimulation === on}
@@ -549,7 +549,7 @@ function PracticeInner() {
           {showSimulation ? (
             <Button variant="ghost" onClick={runErrorDemo} disabled={locked}>
               <Clapperboard />
-              Try a demo
+              {tp.demo}
             </Button>
           ) : null}
         </div>
@@ -567,7 +567,7 @@ function PracticeInner() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Listen to the question"
+            aria-label={tp.listenQuestion}
             onClick={replayPrompt}
             className="shrink-0"
           >
@@ -587,13 +587,13 @@ function PracticeInner() {
 
         {mode === "turn" && phase === "review" && queuedFollowUp ? (
           <p className="mt-4 rounded-md bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
-            <span className="font-semibold">Next: </span>
+            <span className="font-semibold">{tp.next}</span>
             {queuedFollowUp}
           </p>
         ) : null}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm text-muted-foreground">Phrases to try</span>
+          <span className="mr-1 text-sm text-muted-foreground">{tp.phrasesToTry}</span>
           {prompt.keyPhrases.map((phrase) => {
             const used = result?.phrasesUsed.includes(phrase);
             return (
@@ -605,7 +605,7 @@ function PracticeInner() {
                     : "border-border bg-background text-foreground"
                 }`}
               >
-                {used ? <CircleCheck className="h-3.5 w-3.5" aria-label="used" /> : null}
+                {used ? <CircleCheck className="h-3.5 w-3.5" aria-label={tp.used} /> : null}
                 {phrase}
               </span>
             );
@@ -616,8 +616,7 @@ function PracticeInner() {
       {!supported && (
         <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-          Live speech recognition is not available in this browser. Use Chrome or
-          Edge to record.
+          {tp.unsupported}
         </div>
       )}
 
@@ -633,7 +632,7 @@ function PracticeInner() {
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                aria-label={locked ? "Stop recording" : "Start recording"}
+                aria-label={locked ? tp.stopRecording : tp.startRecording}
                 onClick={handleMic}
                 disabled={!supported}
                 className={`relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -678,11 +677,11 @@ function PracticeInner() {
                   disabled={!transcript || playing}
                 >
                   <Play />
-                  Play back
+                  {tp.playBack}
                 </Button>
                 <Button variant="outline" size="sm" onClick={tryAgain}>
                   <RotateCcw />
-                  Try again
+                  {tp.tryAgain}
                 </Button>
               </div>
             ) : null}
@@ -691,7 +690,7 @@ function PracticeInner() {
           {/* Transcript */}
           <section className="rounded-lg border bg-card p-5" aria-labelledby="transcript-heading">
             <h2 id="transcript-heading" className="text-sm font-semibold text-foreground">
-              What you said
+              {tp.whatYouSaid}
             </h2>
             {mode === "turn" && exchange.length > 0 ? (
               <div className="mt-3 space-y-2 text-sm leading-relaxed">
@@ -708,7 +707,7 @@ function PracticeInner() {
                 transcript ? "text-foreground" : "text-muted-foreground"
               }`}
             >
-              {transcript || "Your words appear here as you speak."}
+              {transcript || tp.transcriptEmpty}
             </p>
           </section>
 
@@ -730,48 +729,46 @@ function PracticeInner() {
                 <div className="min-w-0 flex-1">
                   <h2 id="score-heading" className="font-semibold text-foreground">
                     {result.score >= 80
-                      ? "Strong answer"
+                      ? tp.verdictStrong
                       : result.score >= 60
-                        ? "Good, with a few fixes"
-                        : "Keep practising this one"}
+                        ? tp.verdictGood
+                        : tp.verdictWeak}
                   </h2>
                   <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <div className="flex gap-1">
-                      <dt className="sr-only">Words</dt>
-                      <dd className="tabular-nums">{result.wordCount} words</dd>
+                      <dt className="sr-only">{tp.wordsLabel}</dt>
+                      <dd className="tabular-nums">{tp.words(result.wordCount)}</dd>
                     </div>
                     <div className="flex gap-1">
-                      <dt className="sr-only">Pace</dt>
-                      <dd className="tabular-nums">{result.wpm} wpm</dd>
+                      <dt className="sr-only">{tp.paceLabel}</dt>
+                      <dd className="tabular-nums">{tp.wpm(result.wpm)}</dd>
                     </div>
                     <div className="flex gap-1">
-                      <dt className="sr-only">Fillers</dt>
-                      <dd className="tabular-nums">
-                        {result.fillerCount} filler{result.fillerCount === 1 ? "" : "s"}
-                      </dd>
+                      <dt className="sr-only">{tp.fillersLabel}</dt>
+                      <dd className="tabular-nums">{tp.fillers(result.fillerCount)}</dd>
                     </div>
                   </dl>
                 </div>
                 <Button onClick={nextTopic} className="w-full sm:w-auto">
-                  Next topic
+                  {tp.nextTopic}
                   <ArrowRight />
                 </Button>
               </div>
 
               <div className="mt-3 text-sm">
                 {isDemo ? (
-                  <p className="text-muted-foreground">Demo answer. Not saved to history.</p>
+                  <p className="text-muted-foreground">{tp.demoNotSaved}</p>
                 ) : saving ? (
-                  <p className="text-muted-foreground">Saving to history…</p>
+                  <p className="text-muted-foreground">{tp.saving}</p>
                 ) : saveResult === "signed-out" ? (
                   <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2">
-                    <p className="text-muted-foreground">Not saved. Sign in to keep your history.</p>
+                    <p className="text-muted-foreground">{tp.signedOut}</p>
                     <SignInButton size="sm" />
                   </div>
                 ) : saveResult === "error" ? (
-                  <p className="text-warning">Not saved. Check your connection.</p>
+                  <p className="text-warning">{tp.saveError}</p>
                 ) : (
-                  <p className="text-muted-foreground">Saved to your history.</p>
+                  <p className="text-muted-foreground">{tp.saved}</p>
                 )}
               </div>
 
@@ -805,14 +802,14 @@ function PracticeInner() {
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 id="stage-heading" className="font-semibold text-foreground">
-                Mô phỏng ngữ nghĩa 2D
+                {tp.stageTitle}
               </h2>
               <span className="text-sm text-muted-foreground">
                 {phase === "review" && result?.sceneId
-                  ? "Acting out your answer"
+                  ? tp.stageActing
                   : locked
-                    ? "Listening"
-                    : "Waiting for you"}
+                    ? tp.stageListening
+                    : tp.stageWaiting}
               </span>
             </div>
             <StickFigureScene phase={phase} result={result} />

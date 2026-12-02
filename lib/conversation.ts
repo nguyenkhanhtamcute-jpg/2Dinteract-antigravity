@@ -3,43 +3,11 @@ import type { Prompt } from "./topics";
 
 export type ConversationMode = "turn" | "step" | "part2";
 
-export const CONVERSATION_MODES: {
-  id: ConversationMode;
-  label: string;
-  hint: string;
-  description: string;
-}[] = [
-  {
-    id: "turn",
-    label: "Luân phiên",
-    hint: "Turn-based",
-    description:
-      "Back-and-forth. Answer, then respond to a short follow-up based on what you said.",
-  },
-  {
-    id: "step",
-    label: "Phát từng câu",
-    hint: "One-by-one",
-    description:
-      "One question at a time. Answer in a single sentence, then stop before the next question.",
-  },
-  {
-    id: "part2",
-    label: "Speaking Part 2",
-    hint: "Topic card",
-    description:
-      "Read the topic card and cue points, speak a longer answer, then get a structured summary.",
-  },
-];
+/** Display order; labels and descriptions live in lib/i18n.ts. */
+export const CONVERSATION_MODE_IDS: ConversationMode[] = ["turn", "step", "part2"];
 
 export function isConversationMode(value: unknown): value is ConversationMode {
   return value === "turn" || value === "step" || value === "part2";
-}
-
-/** Unknown or missing history values fall back to turn-based. */
-export function conversationModeLabel(value: unknown): string {
-  if (!isConversationMode(value)) return "Luân phiên";
-  return CONVERSATION_MODES.find((mode) => mode.id === value)?.label ?? "Luân phiên";
 }
 
 export function part2Cues(prompt: Prompt): string[] {

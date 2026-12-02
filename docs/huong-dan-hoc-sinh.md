@@ -13,6 +13,8 @@
 - **Tài khoản Gmail:** bắt buộc. Phải đăng nhập mới vào được trang luyện nói và trang lịch sử.
 - **Nơi yên tĩnh:** tiếng ồn xung quanh làm app nghe sai từ.
 
+- **Ngôn ngữ giao diện:** bấm **EN / VI** ở góc trên bên phải (hoặc vào **Cài đặt → Ngôn ngữ**) để đổi menu và hướng dẫn sang tiếng Việt. Câu hỏi luyện tập và phần chấm điểm vẫn bằng tiếng Anh. Hướng dẫn này ghi tên nút theo bản tiếng Anh.
+
 ---
 
 ## 2. Đăng nhập bằng Gmail

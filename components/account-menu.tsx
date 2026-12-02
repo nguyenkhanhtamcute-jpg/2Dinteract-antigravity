@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { useLanguage } from "@/components/language-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import {
@@ -26,10 +27,11 @@ function GoogleIcon() {
 }
 
 export function SignInButton({
-  label = "Sign in with Google",
+  label,
   ...props
 }: ButtonProps & { label?: string }) {
   const { available, signInWithGoogle } = useAuth();
+  const { t } = useLanguage();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -50,36 +52,37 @@ export function SignInButton({
       {...props}
       disabled={!available || pending || props.disabled}
       onClick={handleClick}
-      title={failed ? "Sign-in failed. Please try again." : undefined}
+      title={failed ? t.auth.failed : undefined}
     >
       <GoogleIcon />
-      <span className="ml-2">{pending ? "Redirecting…" : failed ? "Try again" : label}</span>
+      <span className="ml-2">{pending ? t.auth.redirecting : failed ? t.auth.retry : (label ?? t.auth.signInWithGoogle)}</span>
     </Button>
   );
 }
 
 export function AccountMenu() {
   const { user, loading, available, signOut } = useAuth();
+  const { t } = useLanguage();
 
   if (!available) return null;
   if (loading) return <div className="h-9 w-9 animate-pulse rounded-full bg-muted" />;
   if (!user) {
     return (
       <SignInButton
-        label="Sign in"
+        label={t.auth.signIn}
         className="rounded-full"
       />
     );
   }
 
   const name =
-    (user.user_metadata?.full_name as string | undefined) ?? user.email ?? "Account";
+    (user.user_metadata?.full_name as string | undefined) ?? user.email ?? t.auth.account;
   const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account">
+        <Button variant="ghost" size="icon" className="rounded-full" aria-label={t.auth.account}>
           <Avatar className="h-8 w-8">
             {avatarUrl ? <AvatarImage src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : null}
             <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
@@ -96,7 +99,7 @@ export function AccountMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}>
           <LogOut className="mr-2 h-4 w-4" />
-          Sign out
+          {t.auth.signOut}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

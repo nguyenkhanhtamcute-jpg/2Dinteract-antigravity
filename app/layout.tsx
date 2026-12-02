@@ -4,6 +4,8 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import { ThemeProviderWrapper } from '@/components/theme-provider';
 import { Header } from '@/components/header';
 import { AuthProvider } from '@/components/auth-provider';
+import { Footer } from '@/components/footer';
+import { LanguageProvider } from '@/components/language-provider';
 
 // Be Vietnam Pro: clean geometric sans with proper Vietnamese diacritics,
 // which matter because several UI labels are in Vietnamese.
@@ -44,20 +46,17 @@ export default function RootLayout({
     <html lang="en" className={sans.variable} suppressHydrationWarning>
       <body className="overflow-x-hidden font-sans">
         <ThemeProviderWrapper>
-          <AuthProvider>
-            <div className="flex min-h-[100dvh] flex-col overflow-x-hidden">
-              <Header />
-              <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
-                {children}
-              </main>
-              <footer className="border-t border-border/70">
-                <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <p>2Dinteract. Speaking practice for Grade 11 English.</p>
-                  <p>Works best in Chrome or Edge.</p>
-                </div>
-              </footer>
-            </div>
-          </AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <div className="flex min-h-[100dvh] flex-col overflow-x-hidden">
+                <Header />
+                <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
+                  {children}
+                </main>
+                <Footer />
+              </div>
+            </AuthProvider>
+          </LanguageProvider>
         </ThemeProviderWrapper>
       </body>
     </html>
