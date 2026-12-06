@@ -15,6 +15,7 @@ const allLinks = [
   { href: "/", key: "home", private: false },
   { href: "/practice", key: "practice", private: true },
   { href: "/history", key: "history", private: true },
+  { href: "/criteria", key: "criteria", private: false },
   { href: "/settings", key: "settings", private: false },
 ] as const;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
@@ -771,6 +772,12 @@ function PracticeInner() {
                   <p className="text-muted-foreground">{tp.saved}</p>
                 )}
               </div>
+
+              <p className="mt-3 text-sm">
+                <Link href="/criteria" className="font-medium text-primary underline-offset-4 hover:underline">
+                  {tp.howScored}
+                </Link>
+              </p>
 
               <ul className="mt-4 space-y-2.5 border-t pt-4">
                 {result.feedback.map((item, i) => {

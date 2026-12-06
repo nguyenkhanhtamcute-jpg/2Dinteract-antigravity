@@ -62,6 +62,8 @@
 
 ## 4. Điểm được tính thế nào?
 
+Bảng tiêu chí đầy đủ, kèm trọng số từng phần, có ở mục **Cách chấm** (Scoring) trên thanh menu. Dưới kết quả mỗi lượt luyện cũng có link “How is this scored?”.
+
 Điểm từ **0 đến 100**:
 - 🟢 **80 trở lên**: rất tốt
 - 🟡 **60–79**: khá, còn vài chỗ cần sửa

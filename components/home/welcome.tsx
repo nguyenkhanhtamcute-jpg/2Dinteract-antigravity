@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { SignInButton } from "@/components/account-menu";
 import { ModesSection } from "@/components/home/modes-section";
@@ -70,6 +71,12 @@ export function Welcome() {
       </section>
 
       <ModesSection />
+
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/criteria" className="font-medium text-primary underline-offset-4 hover:underline">
+          {t.nav.criteria}
+        </Link>
+      </p>
 
       <section className="flex flex-col items-start gap-6 rounded-lg border bg-card p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
         <div className="flex gap-4">
