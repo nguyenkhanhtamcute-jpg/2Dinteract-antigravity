@@ -8,6 +8,24 @@ Các tài liệu liên quan:
 
 ---
 
+## 0. Lịch sử commit (từ `main` đến `feature/update`)
+
+| Commit | Nội dung |
+|---|---|
+| `b9d4399` | Thêm test chấm điểm, sửa lỗi khớp từ đệm và cụm từ |
+| `cb154c0` | Đăng nhập Google, lịch sử riêng từng người |
+| `6cc2b54` | Sửa Lịch sử luôn hiện "Unit 1" |
+| `1659159` | Thêm hướng dẫn cài đặt và hướng dẫn học sinh |
+| `23c9469` | Nâng cấp Next.js 16 và React 19, bỏ code giao diện không dùng |
+| `ca56182` | Làm mới giao diện: token màu, font, bố cục bớt khuôn mẫu |
+| `35eb1b5` | Trang chào mừng cho khách, bắt buộc đăng nhập để dùng Practice và History |
+| `3b357f3` | Giao diện hai ngôn ngữ Anh / Việt |
+| `ef45b95` | Trang Cách chấm công khai và tài liệu bàn giao này |
+
+Chưa có commit nào được push lên GitHub trước khi tạo nhánh này.
+
+---
+
 ## 1. Đã làm
 
 ### Nền tảng
