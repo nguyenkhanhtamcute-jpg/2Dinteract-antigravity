@@ -5,6 +5,7 @@ Tài liệu này ghi lại những gì đã làm trên nhánh `feat/ui-refresh`,
 Các tài liệu liên quan:
 - [huong-dan.md](huong-dan.md): cài Supabase và Google OAuth từng bước.
 - [huong-dan-hoc-sinh.md](huong-dan-hoc-sinh.md): hướng dẫn cho học sinh.
+- [kien-truc-fe-be.md](kien-truc-fe-be.md): đề xuất tách Frontend / Backend và hợp đồng API.
 
 ---
 
@@ -101,7 +102,7 @@ Phân tích đầy đủ nằm trong yêu cầu gốc; đây là bản rút gọ
 
 | # | Việc | Trạng thái | Ghi chú |
 |---|---|---|---|
-| 1 | **Lớp server giữ khóa API** | Chưa làm | Cần cho mọi tính năng AI và phát âm. Dùng route API của Next.js trên Netlify hoặc Supabase Edge Function. Khóa không được để trong trình duyệt |
+| 1 | **Lớp server giữ khóa API** | Đã có hợp đồng API và đề xuất kiến trúc ([kien-truc-fe-be.md](kien-truc-fe-be.md), `lib/api-contract.ts`); **chưa có code backend** | Cần cho mọi tính năng AI và phát âm. Dùng route API của Next.js trên Netlify hoặc Supabase Edge Function. Khóa không được để trong trình duyệt |
 | 2 | **Chấm điểm bằng AI** | Chưa làm | Chia 2 phần: phần đo được giữ bằng code (độ dài, tốc độ, từ đệm), phần ngữ pháp/dùng từ/mạch lạc giao cho AI, trả JSON gồm điểm từng tiêu chí, câu trích làm bằng chứng, gợi ý sửa. **Giữ bộ chấm luật hiện tại làm phương án dự phòng.** Khi có AI thì cập nhật `lib/criteria.ts` và trang `/criteria` |
 | 3 | **Chế độ luyện phát âm từ vựng** | Chưa làm | Dùng Azure Speech Pronunciation Assessment (chấm từng từ, từng âm). Web Speech API hiện tại **không** chấm được phát âm. Audio trong sách giáo khoa có bản quyền, nên dùng giọng TTS chuẩn thay vì đưa file sách lên web |
 | 4 | **Đổi 3 chế độ luyện** | Chưa làm | Bỏ "Phát từng câu"; (1) phát âm từ, (2) hội thoại hỏi nối tiếp do AI sinh câu hỏi theo câu trả lời, (3) Speaking Part 2. Chờ tiêu chí cho "lỗi kiểu (2): dùng từ có chủ đích nhưng sai cách dùng" |
