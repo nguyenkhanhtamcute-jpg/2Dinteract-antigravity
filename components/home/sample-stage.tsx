@@ -14,7 +14,7 @@ export function SampleStage() {
   const { t } = useLanguage();
   return (
     <figure
-      className="rise-in rounded-lg border bg-card p-4 shadow-[0_24px_60px_-28px_hsl(176_60%_20%/0.35)] sm:p-5"
+      className="rise-in rounded-lg border bg-card p-4 shadow-[0_24px_60px_-28px_hsl(15_60%_25%/0.35)] sm:p-5"
       style={{ ["--i" as string]: 2 }}
       aria-label={t.welcome.sampleAria}
     >

@@ -75,7 +75,7 @@ export function Dashboard({ user }: { user: User | null }) {
               <li key={topic.id} className="rise-in" style={{ ["--i" as string]: index }}>
                 <Link
                   href={`/practice?topic=${topic.id}`}
-                  className="group flex h-full flex-col rounded-lg border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_30px_-18px_hsl(176_60%_20%/0.45)] active:translate-y-0"
+                  className="group flex h-full flex-col rounded-lg border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_30px_-18px_hsl(15_60%_25%/0.45)] active:translate-y-0"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-accent-foreground">

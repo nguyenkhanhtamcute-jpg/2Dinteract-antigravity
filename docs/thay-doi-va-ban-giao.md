@@ -44,10 +44,11 @@ Chưa có commit nào được push lên GitHub trước khi tạo nhánh này.
 - Nếu **chưa cấu hình Supabase** (chạy máy cá nhân không có `.env.local`), app mở hết như trước để dễ phát triển.
 
 ### Giao diện
-- Hệ thống thiết kế mới: font Be Vietnam Pro, một màu nhấn teal, token màu sáng/tối trong `app/globals.css`, nút dạng viên thuốc, không gradient.
+- Hệ thống thiết kế mới: font Be Vietnam Pro, một màu nhấn cam san hô (trước đó là teal), token màu sáng/tối trong `app/globals.css`, nút dạng viên thuốc, không gradient.
 - **Trang chủ tách đôi:** khách thấy trang chào mừng (`components/home/welcome.tsx`), người đã đăng nhập thấy bảng 10 Unit (`components/home/dashboard.tsx`).
 - Làm lại Practice, History, Settings, sân khấu 2D.
-- **Logo mới:** chữ "g" màu cam san hô (`#EE5B3E`) vẽ lại bằng SVG từ ảnh được cung cấp. Component `components/logo.tsx` dùng ở header, `app/icon.svg` là favicon. Muốn đổi logo thì sửa đúng hai file này. Màu cam khác với màu teal của giao diện nên cần cân nhắc có đổi màu nhấn cho hợp không.
+- **Logo mới:** chữ "g" màu cam san hô (`#EE5B3E`) vẽ lại bằng SVG từ ảnh được cung cấp. Component `components/logo.tsx` dùng ở header, `app/icon.svg` là favicon. Muốn đổi logo thì sửa đúng hai file này.
+- **Màu chủ đạo đổi từ teal sang cam** (`app/globals.css`, cả chế độ sáng và tối). Nút và chữ dùng cam đậm hơn logo (`hsl(15 82% 40%)`) để chữ trắng trên nút đạt tương phản 5,3:1; logo giữ cam gốc `#EE5B3E` vì chỉ là hình. Màu đỏ báo lỗi được đẩy sang hồng đỏ (`348°`) để không lẫn với cam.
 - Đã kiểm tra độ tương phản màu: mọi cặp chữ/nền chính đạt WCAG AA ở cả chế độ sáng và tối.
 
 ### Hai ngôn ngữ Anh / Việt
