@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Menu, Mic, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account-menu";
 import { useAuth } from "@/components/auth-provider";
@@ -91,9 +92,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-full" aria-label={t.nav.homeAria}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
-            <Mic className="h-[18px] w-[18px]" strokeWidth={2.25} />
-          </span>
+          <LogoMark className="h-9 w-9" />
           <span className="hidden text-[17px] font-bold tracking-tight text-foreground min-[400px]:inline">
             2D<span className="text-primary">interact</span>
           </span>
